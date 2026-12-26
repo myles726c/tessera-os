@@ -1,0 +1,7 @@
+#version 440
+layout(location=0) in vec2 qt_TexCoord0;
+layout(location=0) out vec4 fragColor;
+layout(std140,binding=0) uniform buf { mat4 qt_Matrix; float qt_Opacity; float iTime; vec2 iRes; vec4 hueA4; vec4 hueB4; vec4 spark4; };
+#define hueA hueA4.rgb
+#define hueB hueB4.rgb
+#define spark spark4.rgb

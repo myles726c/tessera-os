@@ -1,0 +1,24 @@
+[Plymouth Theme]
+Name=Tessera
+Description=Tessera OS boot screen
+ModuleName=two-step
+
+[two-step]
+Font=Inter Variable 12
+TitleFont=Inter Variable 24
+ImageDir=/usr/share/plymouth/themes/tessera
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.7
+HorizontalAlignment=.5
+VerticalAlignment=.75
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.42
+BackgroundStartColor=0x060912
+BackgroundEndColor=0x060912
+
+[boot-up]
+UseEndAnimation=false
+[shutdown]
+UseEndAnimation=false
+[reboot]
+UseEndAnimation=false

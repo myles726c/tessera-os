@@ -1,0 +1,32 @@
+#!/bin/sh
+# On a slow PC the menu and clock can save their defaults over our layout while they start.
+# At the first login, set those few values again once the desktop is up, and check they stayed.
+done_file="${XDG_CONFIG_HOME:-$HOME/.config}/tessera/first-look"
+[ -e "$done_file" ] && exit 0
+script='
+var want = {
+  "org.kde.plasma.kickoff": [["General", "icon", "tessera"]],
+  "org.kde.plasma.digitalclock": [["Appearance", "dateDisplayFormat", "1"], ["Appearance", "autoFontAndSize", "false"],
+    ["Appearance", "fontFamily", "Inter Variable"], ["Appearance", "fontSize", "10"], ["Appearance", "fontWeight", "500"]]
+};
+var changed = 0, seen = 0;
+panels().forEach(function (p) { p.widgets().forEach(function (w) {
+  var list = want[w.type]; if (!list) return;
+  seen++; var c = 0;
+  list.forEach(function (v) {
+    w.currentConfigGroup = [v[0]];
+    if (String(w.readConfig(v[1], "")) !== v[2]) { w.writeConfig(v[1], v[2]); c++; }
+  });
+  if (c) { w.reloadConfig(); changed += c; }
+}) });
+print("seen=" + seen + " changed=" + changed + ";");'
+ok=0; n=0
+while [ $n -lt 40 ] && [ $ok -lt 2 ]; do
+  sleep 4; n=$((n + 1))
+  case "$(gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --method org.kde.PlasmaShell.evaluateScript "$script" 2>/dev/null)" in
+    *"seen=0 "*|"") ok=0 ;;
+    *"changed=0;"*) ok=$((ok + 1)) ;;   # unchanged since the last look, twice in a row
+    *) ok=0 ;;
+  esac
+done
+[ $ok -ge 2 ] && mkdir -p "$(dirname "$done_file")" && touch "$done_file"

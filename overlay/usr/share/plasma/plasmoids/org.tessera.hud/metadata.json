@@ -1,0 +1,1 @@
+{"KPackageStructure":"Plasma/Applet","X-Plasma-API-Minimum-Version":"6.0","KPlugin":{"Id":"org.tessera.hud","Name":"Tessera HUD","Description":"Clock and live system rings","Icon":"tessera","Category":"System Information","License":"MIT","Authors":[{"Name":"Tessera OS"}]}}

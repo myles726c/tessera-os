@@ -1,0 +1,101 @@
+#!/usr/bin/python3
+"""ai: ask the AI model running on this PC."""
+import os, subprocess, sys
+sys.path.insert(0, "/usr/lib/tessera")
+from tessera_ai import core
+
+HELP = """Ask the AI that runs on this PC. Nothing you type leaves it.
+
+  ai <question>          Ask anything:   ai how do I undo a git commit
+  <command> | ai <ask>   Ask about output:   make 2>&1 | ai what went wrong
+  ai do <task>           Get a command, then choose whether to run it
+  ai models              List models
+  ai pull <model>        Download a model
+  ai use <model>         Switch model
+  ai rm <model>          Delete a model
+  ai stop                Free the memory the AI is using
+"""
+SYSTEM = ("You are the assistant built into Tessera OS, a Linux system based on Ubuntu 26.04 "
+          "with the KDE Plasma desktop. The user is a developer working in a terminal. "
+          "Be brief and correct. Say so when you are not sure.")
+MAX_STDIN = 12000
+
+
+def ask(messages, echo=True, **o):
+    out = []
+    for t in core.chat(messages, **o):
+        out.append(t)
+        if echo:
+            print(t, end="", flush=True)
+    if echo:
+        print()
+    return "".join(out)
+
+
+def do(task):
+    reply = ask([{"role": "system", "content": SYSTEM + " Reply with exactly one bash command in a "
+                  "code block and nothing else."},
+                 {"role": "user", "content": task}], echo=False, temperature=0.2)
+    cmd = core.first_command(reply)
+    if not cmd:
+        raise core.AIError("The model did not suggest a command. Try wording it differently.")
+    print(f"\n  {cmd}\n")
+    if not sys.stdin.isatty():
+        return 0
+    print("AI can be wrong. Read the command before you run it.")
+    if input("Run it? [y/N] ").strip().lower() not in ("y", "yes"):
+        return 0
+    return subprocess.call(["bash", "-c", cmd])
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help", "help"):
+        if sys.stdin.isatty() or a:
+            print(HELP, end="")
+            return 0
+        a = ["Explain", "this", "output."]
+    verb, rest = a[0], a[1:]
+    if verb == "models" and not rest:
+        have, cur, rec = core.installed(), core.current(), core.recommended()["id"]
+        cat = core.catalog()
+        for m in cat:
+            tag = "in use" if m["id"] == cur else "installed" if m["id"] in have else \
+                  "recommended" if m["id"] == rec else ""
+            print(f"{m['id']:<18}{m['size_gb']:>5} GB  {tag:<12}{m['note']}")
+        for mid in sorted(set(have) - {m["id"] for m in cat}):
+            print(f"{mid:<18}          {'in use' if mid == cur else 'installed':<12}Added by you.")
+        return 0
+    if verb == "pull" and len(rest) == 1:
+        def bar(d, t):
+            print(f"\r{d / 1e9:.2f} of {t / 1e9:.2f} GB  {100 * d // t}%", end="", flush=True)
+        core.pull(rest[0], bar)
+        print(f"\n{rest[0]} is ready.")
+        return 0
+    if verb == "use" and len(rest) == 1:
+        core.use(rest[0]); print(f"Now using {rest[0]}."); return 0
+    if verb == "rm" and len(rest) == 1:
+        core.remove(rest[0]); print(f"Deleted {rest[0]}."); return 0
+    if verb == "stop" and not rest:
+        core._systemctl("stop"); return 0
+    if verb == "do" and rest:
+        return do(" ".join(rest))
+    q = " ".join(a)
+    if not sys.stdin.isatty():
+        piped = sys.stdin.read()
+        if len(piped) > MAX_STDIN:
+            print(f"(Input is long, so only the last {MAX_STDIN} characters were used.)", file=sys.stderr)
+            piped = piped[-MAX_STDIN:]
+        if piped.strip():
+            q += f"\n\n```\n{piped}\n```"
+    ask([{"role": "system", "content": SYSTEM}, {"role": "user", "content": q}])
+    return 0
+
+
+try:
+    sys.exit(main(sys.argv[1:]))
+except core.AIError as e:
+    print(e, file=sys.stderr); sys.exit(1)
+except (KeyboardInterrupt, EOFError):
+    print(); sys.exit(130)
+except BrokenPipeError:
+    os._exit(0)

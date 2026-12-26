@@ -1,0 +1,33 @@
+name: Publish updates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['overlay/**', 'assets/**', 'updates/**', 'config.sh']
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        env: { KEY: '${{ secrets.TESSERA_SIGNING_KEY }}' }
+        run: |
+          if [ -z "$KEY" ]; then echo "::notice::No signing key yet. Run updates/make-key.sh."; exit 0; fi
+          printf '%s\n' "$KEY" | gpg --batch --import
+          echo ok=1 >> "$GITHUB_OUTPUT"
+      - if: steps.key.outputs.ok
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy imagemagick librsvg2-bin apt-utils
+          python3 tests/test_ai.py
+          . ./config.sh
+          updates/build.sh site "$OS_VERSION.$GITHUB_RUN_NUMBER"
+          updates/publish.sh site
+      - if: steps.key.outputs.ok
+        run: |
+          cd site && git init -q -b apt && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Tessera updates $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" apt

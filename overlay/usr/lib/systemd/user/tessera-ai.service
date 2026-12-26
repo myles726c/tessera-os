@@ -1,0 +1,13 @@
+[Unit]
+Description=Tessera AI engine (local only)
+ConditionPathExists=%h/.local/share/tessera/current.gguf
+
+[Service]
+ExecStart=/usr/bin/llama-server --host 127.0.0.1 --port 11435 --model %h/.local/share/tessera/current.gguf --ctx-size 8192 --jinja --no-webui
+Restart=on-failure
+RestartSec=2
+Nice=5
+NoNewPrivileges=yes
+LockPersonality=yes
+# If memory runs out, close the AI before the user's own programs.
+OOMScoreAdjust=500

@@ -1,0 +1,9 @@
+[
+ {"id":"vscode","name":"VS Code","note":"Microsoft's code editor. Updates with the system.","check":"/usr/bin/code","root":true},
+ {"id":"claude","name":"Claude Code","note":"AI coding agent for the terminal. Uses the internet and needs a Claude account. Start it with: claude","check":"~/.local/bin/claude","root":false},
+ {"id":"docker","name":"Docker","note":"Containers. Podman is already included; add this if a project needs Docker itself. Anyone who can use Docker can control the whole PC.","check":"/usr/bin/docker","root":true},
+ {"id":"rust","name":"Rust","note":"Latest stable compiler and Cargo.","check":"~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc","root":false},
+ {"id":"go","name":"Go","note":"Go compiler and tools.","check":"/usr/bin/go","root":true},
+ {"id":"office","name":"LibreOffice","note":"Documents, spreadsheets and slides.","check":"/usr/bin/libreoffice","root":true},
+ {"id":"nvidia","name":"NVIDIA driver","note":"Faster graphics and AI on your NVIDIA card. Restart afterwards.","check":"/usr/bin/nvidia-smi","root":true,"needs":"nvidia"}
+]

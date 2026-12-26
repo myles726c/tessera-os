@@ -1,0 +1,12 @@
+[KDE]
+LookAndFeelPackage=org.tessera
+
+[General]
+font=Inter Variable,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Inter Variable,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Inter Variable,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Inter Variable,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[WM]
+activeFont=Inter Variable,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1

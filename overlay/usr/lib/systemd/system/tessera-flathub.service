@@ -1,0 +1,16 @@
+[Unit]
+Description=Add the Flathub app store once online
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/flatpak/.tessera-flathub
+ConditionKernelCommandLine=!boot=casper
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+ExecStart=/usr/bin/touch /var/lib/flatpak/.tessera-flathub
+Restart=on-failure
+RestartSec=5min
+
+[Install]
+WantedBy=multi-user.target

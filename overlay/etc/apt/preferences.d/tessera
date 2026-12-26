@@ -1,0 +1,8 @@
+# Browsers come from their makers, not as snap stubs.
+Package: firefox*
+Pin: release o=Ubuntu
+Pin-Priority: -1
+
+Package: firefox*
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000

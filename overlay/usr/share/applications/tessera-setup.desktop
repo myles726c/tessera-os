@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tessera Setup
+Comment=Add coding tools, AI and graphics drivers
+Exec=tessera-setup
+Icon=tessera-setup
+Categories=System;Settings;
+SingleMainWindow=true
+StartupWMClass=tessera-setup

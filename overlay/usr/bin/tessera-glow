@@ -1,0 +1,11 @@
+#!/bin/sh
+# tessera-glow cyan|violet|ember: change the colour of the whole desktop.
+case "$1" in cyan) n=Cyan ;; violet) n=Violet ;; ember) n=Ember ;; *) echo "Usage: tessera-glow cyan|violet|ember" >&2; exit 2 ;; esac
+plasma-apply-colorscheme "Tessera$n" >/dev/null
+gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --method org.kde.PlasmaShell.evaluateScript "
+var all = desktops();
+for (var i = 0; i < all.length; i++) {
+  all[i].wallpaperPlugin = 'org.tessera.flow';
+  all[i].currentConfigGroup = ['Wallpaper', 'org.tessera.flow', 'General'];
+  all[i].writeConfig('Glow', '$1');
+}" >/dev/null

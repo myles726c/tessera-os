@@ -1,0 +1,37 @@
+# --- base
+ubuntu-minimal systemd-resolved systemd-zram-generator systemd-oomd
+locales language-pack-en tzdata console-setup keyboard-configuration
+sudo apparmor ufw unattended-upgrades ca-certificates curl wget gnupg apt-file
+bash-completion command-not-found man-db less nano rsync file lsof pciutils usbutils
+# --- kernel, firmware, boot
+linux-generic-hwe-26.04 linux-firmware firmware-sof-signed amd64-microcode intel-microcode
+zstd initramfs-tools casper plymouth plymouth-theme-spinner plymouth-label
+grub-efi-amd64-signed shim-signed grub-pc-bin grub-efi-amd64-bin grub2-common efibootmgr os-prober mokutil
+# --- installer and filesystems
+calamares squashfs-tools dosfstools e2fsprogs btrfs-progs xfsprogs ntfs-3g exfatprogs
+cryptsetup cryptsetup-initramfs cracklib-runtime lvm2 parted gdisk
+# --- network, bluetooth, printing
+network-manager wpasupplicant wireless-regdb iw bluez avahi-daemon libnss-mdns openssh-client
+cups cups-filters system-config-printer-common
+# --- sound and graphics
+pipewire pipewire-pulse pipewire-alsa wireplumber libspa-0.2-bluetooth rtkit alsa-ucm-conf alsa-utils
+libgl1-mesa-dri mesa-vulkan-drivers mesa-va-drivers intel-media-va-driver vulkan-tools xwayland
+ubuntu-drivers-common fwupd fwupd-signed power-profiles-daemon
+# --- desktop
+plasma-desktop plasma-workspace plasma-session-wayland kwin-wayland kwin-addons sddm sddm-theme-breeze
+plasma-nm plasma-pa powerdevil bluedevil kscreen kinfocenter plasma-systemmonitor systemsettings
+plasma-discover plasma-discover-backend-flatpak plasma-discover-backend-fwupd packagekit flatpak
+xdg-desktop-portal-kde polkit-kde-agent-1 xdg-user-dirs xdg-utils plasma-integration qt6-wayland
+kwin-style-aurorae breeze breeze-gtk-theme breeze-icon-theme kde-config-gtk-style kde-config-sddm kde-config-screenlocker
+dolphin konsole kate ark gwenview okular kde-spectacle kcalc haruna partitionmanager print-manager
+kio-extras kde-cli-tools kdialog ffmpegthumbs kwalletmanager plasma-browser-integration
+fonts-inter-variable fonts-jura fonts-jetbrains-mono fonts-noto-core fonts-noto-color-emoji fonts-noto-cjk
+# --- coding
+build-essential git git-lfs gh gdb cmake ninja-build pkg-config python3-venv python3-pip pipx nodejs npm rustup
+podman distrobox passt uidmap slirp4netns
+ripgrep fd-find fzf bat jq tmux btop neovim starship zoxide eza direnv shellcheck sqlite3 tree zip unzip
+# --- AI
+llama.cpp-tools libggml0-backend-vulkan
+python3-pyside6.qtcore python3-pyside6.qtgui python3-pyside6.qtqml python3-pyside6.qtquick
+python3-pyside6.qtquickcontrols2 python3-pyside6.qtnetwork python3-pyside6.qtwidgets
+qml6-module-org-kde-kirigami qml6-module-qtquick-shapes qml6-module-qtquick-effects qml6-module-qtquick-dialogs qml6-module-org-kde-desktop qml6-module-qtquick-controls qml6-module-qtquick-layouts

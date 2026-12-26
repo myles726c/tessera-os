@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Install Tessera OS
+Exec=tessera-install
+Icon=tessera
+Categories=System;

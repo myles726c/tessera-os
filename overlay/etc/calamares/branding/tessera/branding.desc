@@ -1,0 +1,23 @@
+componentName: tessera
+windowExpanding: normal
+windowSize: 900px,620px
+strings:
+    productName:         "@OS_NAME@"
+    shortProductName:    "@OS_NAME@"
+    version:             "@OS_VERSION@"
+    shortVersion:        "@OS_VERSION@"
+    versionedName:       "@OS_NAME@ @OS_VERSION@"
+    shortVersionedName:  "@OS_NAME@ @OS_VERSION@"
+    bootloaderEntryName: "@OS_NAME@"
+    productUrl:          "@OS_HOME_URL@"
+images:
+    productLogo:    "logo-128.png"
+    productIcon:    "logo-64.png"
+    productWelcome: "logo-256.png"
+slideshow: "show.qml"
+slideshowAPI: 2
+style:
+   SidebarBackground:        "#060912"
+   SidebarText:              "#dfe7ec"
+   SidebarTextCurrent:       "#ffffff"
+   SidebarBackgroundCurrent: "#00749a"

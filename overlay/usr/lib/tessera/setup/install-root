@@ -1,0 +1,31 @@
+#!/bin/bash
+# Runs as root through pkexec. Accepts only the fixed names below.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin
+APT=(apt-get -y -o DPkg::Lock::Timeout=300 -o Acquire::Retries=3)
+get() { "${APT[@]}" update; "${APT[@]}" install "$@"; }
+case "${1:-}" in
+  vscode)
+    tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
+    curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > "$tmp"
+    install -D -m 644 "$tmp" /etc/apt/keyrings/packages.microsoft.gpg
+    # The package manages this same file later, so use its name and format.
+    cat > /etc/apt/sources.list.d/vscode.sources <<'S'
+Types: deb
+URIs: https://packages.microsoft.com/repos/code
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/packages.microsoft.gpg
+S
+    get code ;;
+  docker)
+    get docker.io docker-compose-v2 docker-buildx
+    user=$(id -nu "${PKEXEC_UID:?}")
+    usermod -aG docker "$user"
+    echo "Log out and back in to use Docker without sudo." ;;
+  go)     get golang ;;
+  office) get libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-plasma ;;
+  nvidia) "${APT[@]}" update; ubuntu-drivers install ;;
+  *) echo "Unknown item" >&2; exit 2 ;;
+esac

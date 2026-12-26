@@ -1,0 +1,8 @@
+#!/bin/bash
+# Installs into the user's own home folder. No root needed.
+set -euo pipefail
+case "${1:-}" in
+  claude) mkdir -p ~/.local; npm install -g --prefix ~/.local @anthropic-ai/claude-code ;;
+  rust)   rustup default stable ;;
+  *) echo "Unknown item" >&2; exit 2 ;;
+esac

@@ -1,0 +1,2 @@
+/* The disk legend is always drawn in black, so it needs a light background to be readable. */
+PartitionLabelsView { background-color: #ffffff; border-radius: 6px; }

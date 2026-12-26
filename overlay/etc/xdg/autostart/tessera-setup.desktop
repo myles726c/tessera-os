@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tessera Setup
+Exec=tessera-setup --first-run
+Icon=tessera-setup
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

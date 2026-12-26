@@ -1,0 +1,11 @@
+#!/bin/sh
+# Starts the installer from the USB session, as root on the user's Wayland display.
+if ! grep -q boot=casper /proc/cmdline; then
+  kdialog --title "Tessera OS" --sorry "The installer only runs from the USB stick."; exit 1
+fi
+sudo mkdir -p -m 700 /run/tessera-install
+sudo install -D -m 644 /usr/share/color-schemes/TesseraCyan.colors /run/tessera-install/config/kdeglobals
+# The PC must not sleep halfway through an install.
+exec sudo systemd-inhibit --what=sleep:idle:handle-lid-switch --who='Tessera OS installer' --why='Installing' env XDG_CONFIG_HOME=/run/tessera-install/config WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" QT_QPA_PLATFORM=wayland \
+  XDG_RUNTIME_DIR=/run/tessera-install XDG_CURRENT_DESKTOP=KDE QT_QUICK_CONTROLS_STYLE=org.kde.breeze \
+  sh -c 'calamares -D6 >/var/log/tessera-install.log 2>&1'
