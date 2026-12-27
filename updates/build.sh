@@ -42,8 +42,8 @@ cat > "$P/etc/apt/apt.conf.d/53tessera-browser" <<'C'
 // The browser gets its security fixes automatically too. Tessera's own updates wait for you in Discover.
 Unattended-Upgrade::Origins-Pattern { "site=packages.mozilla.org"; };
 C
-mkdir -p "$P/etc/xdg"; printf '[General]\n# Search by file name. Reading inside every file costs too much.\nonly basic indexing=true\n' > "$P/etc/xdg/baloofilerc"
-printf '/etc/apt/apt.conf.d/53tessera-browser\n/etc/xdg/baloofilerc\n' > "$P/DEBIAN/conffiles"
+mkdir -p "$P/etc/xdg"; cp overlay/etc/xdg/{baloofilerc,kscreenlockerrc,powerdevilrc} "$P/etc/xdg/"
+printf '%s\n' /etc/apt/apt.conf.d/53tessera-browser /etc/xdg/{baloofilerc,kscreenlockerrc,powerdevilrc} > "$P/DEBIAN/conffiles"
 printf '#!/bin/sh\nset -e\nfind /usr/lib/tessera -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true\n' > "$P/DEBIAN/prerm"
 chmod 755 "$P/DEBIAN/postinst" "$P/DEBIAN/prerm"
 dpkg-deb --root-owner-group -Zxz --build "$P" "$O/tessera-desktop_${V}_all.deb"

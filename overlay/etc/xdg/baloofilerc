@@ -1,0 +1,3 @@
+[General]
+# Search by file name. Reading inside every file costs too much.
+only basic indexing=true

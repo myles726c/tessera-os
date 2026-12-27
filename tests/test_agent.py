@@ -26,6 +26,8 @@ class Instant(unittest.TestCase):
         "open kate and then type hi": [("open", {"target": "kate"}), ("type_text", {"text": "hi"})],
         "search for cheap flights": [("web_search", {"query": "cheap flights"})],
         "pause": [("system", {"action": "play_pause"})],
+        "start the screensaver": [("system", {"action": "lock"})],
+        "set my background to solid": [("system", {"action": "background", "value": "solid"})],
         "ember glow": [("system", {"action": "glow", "value": "ember"})],
         "summarise this page and email it to Sam": None,
         "why is my computer slow": None,

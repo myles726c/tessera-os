@@ -9,7 +9,7 @@ Presentation {
     // Slides only cover part of the page, so the background belongs to the whole show.
     Rectangle {
         anchors.fill: parent; z: -1; color: "#060912"
-        Image { anchors.fill: parent; source: "file:///usr/share/wallpapers/Tessera/contents/glow/cyan.jpg"; fillMode: Image.PreserveAspectCrop; opacity: 0.55 }
+        Image { anchors.fill: parent; source: "file:///usr/share/wallpapers/Tessera/contents/glass/cyan.jpg"; fillMode: Image.PreserveAspectCrop; opacity: 0.55 }
     }
     component Tip: Slide {
         property string head

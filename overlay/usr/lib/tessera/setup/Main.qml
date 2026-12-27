@@ -94,6 +94,28 @@ Kirigami.ApplicationWindow {
                         }
                     }
                 }
+                RowLayout {
+                    Kirigami.Heading { level: 3; text: "Background"; Layout.fillWidth: true }
+                    Repeater {
+                        model: [["Glass", "#9fd8ff"], ["Horizon", "#28e1ff"], ["Solid", "#5a7ba6"]]
+                        T.Button {
+                            id: pickB
+                            required property var modelData
+                            text: modelData[0]
+                            padding: Kirigami.Units.gridUnit * .45
+                            leftPadding: Kirigami.Units.gridUnit * .7; rightPadding: leftPadding
+                            implicitWidth: contentItem.implicitWidth + leftPadding * 2
+                            implicitHeight: contentItem.implicitHeight + padding * 2
+                            background: Rectangle { radius: height / 2; color: Qt.alpha(pickB.modelData[1], pickB.hovered || pickB.pressed ? .28 : .12); border { width: pickB.visualFocus ? 2 : 1; color: Qt.alpha(pickB.modelData[1], .8) } }
+                            contentItem: RowLayout {
+                                spacing: Kirigami.Units.gridUnit * .4
+                                Rectangle { implicitWidth: Kirigami.Units.gridUnit * .7; implicitHeight: implicitWidth; radius: width / 2; color: pickB.modelData[1] }
+                                QQC2.Label { text: pickB.text }
+                            }
+                            onClicked: backend.background(modelData[0].toLowerCase())
+                        }
+                    }
+                }
                 Kirigami.Separator { Layout.fillWidth: true }
                 RowLayout {
                     ColumnLayout {

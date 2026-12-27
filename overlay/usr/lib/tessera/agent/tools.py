@@ -222,7 +222,7 @@ class Tools:
         elif act in ("wifi_on", "wifi_off"): r = sh("nmcli", "radio", "wifi", act[5:])
         elif act in ("bluetooth_on", "bluetooth_off"): r = sh("bluetoothctl", "power", act[10:])
         elif act in ("airplay_on", "airplay_off"): r = sh("systemctl", "--user", "start" if act.endswith("on") else "stop", "tessera-airplay")
-        elif act == "glow": r = sh("tessera-glow", str(v))
+        elif act in ("glow", "background"): r = sh("tessera-" + act, str(v))
         elif act == "screenshot": r = outside("spectacle", "-b", "-f")
         elif act == "show_desktop": desk.call("org.kde.KWin", "/KWin", "org.kde.KWin", "showDesktop", GLib.Variant("(b)", (True,))); return "Done."
         else: return "I don't know that setting."

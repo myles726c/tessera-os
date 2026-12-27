@@ -1,0 +1,11 @@
+#!/bin/sh
+# set-wallpaper KEY VALUE: stores one setting for the desktop wallpaper and the lock screen. Both words are checked by the callers.
+save=$2; [ "$1 $2" = "Scene solid" ] && save=glass       # a screensaver that never moves wouldn't be one
+kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.tessera.flow --group General --key "$1" "$save"
+exec gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --method org.kde.PlasmaShell.evaluateScript "
+var all = desktops();
+for (var i = 0; i < all.length; i++) {
+  all[i].wallpaperPlugin = 'org.tessera.flow';
+  all[i].currentConfigGroup = ['Wallpaper', 'org.tessera.flow', 'General'];
+  all[i].writeConfig('$1', '$2');
+}" >/dev/null

@@ -1,0 +1,13 @@
+[Daemon]
+Autolock=true
+Timeout=5
+LockOnResume=true
+
+[Greeter]
+WallpaperPlugin=org.tessera.flow
+
+[Greeter][LnF][General]
+alwaysShowClock=true
+
+[Greeter][Wallpaper][org.tessera.flow][General]
+Always=true

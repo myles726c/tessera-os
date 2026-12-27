@@ -1,0 +1,4 @@
+#!/bin/sh
+# tessera-background glass|horizon|solid: change the desktop background and the screensaver.
+case "$1" in glass|horizon|solid) ;; *) echo "Usage: tessera-background glass|horizon|solid" >&2; exit 2 ;; esac
+exec /usr/lib/tessera/set-wallpaper Scene "$1"

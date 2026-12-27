@@ -27,6 +27,7 @@ class Agent(QObject):
         except (OSError, ValueError): self.conf = {"brain": "local", "home": None}
         self.v = dict(shown=True, open=False, busy=False, waiting=False, canAllow=False, pointing=False, small=False, asleep=False, question="", detail="", label="", reply="", last="",
                       fileList=[], area=[0, 0, 1440, 900], spot=QPointF(1300, 760), target=QPointF(0, 0))
+        self.locked = False
         self.history, self.tools, self.ok, self.gate = [], tools.Tools(self), False, threading.Event()
         self.aim, self.cursor, self.seen = None, None, threading.Event()
         self.rest = QTimer(self, singleShot=True, interval=60000); self.rest.timeout.connect(lambda: self.set(asleep=True)); self.rest.start()
@@ -98,9 +99,14 @@ class Agent(QObject):
         self.later(lambda: (self.set(target=QPointF(x + w / 2, y + h / 2), label=el["name"][:40], pointing=True), self.unpoint.start()))
 
     # --- requests
+    def lock(self, on):
+        """A locked PC does nothing, and forgets what was on the card."""
+        self.locked = on
+        if on: self.stop("The screen locked, so I stopped."); self.set(open=False, pointing=False, reply="", fileList=[])
+
     @Slot(str)
     def submit(self, text):
-        if self.v["busy"] or not text.strip(): return
+        if self.v["busy"] or self.locked or not text.strip(): return
         self.tools.halt.clear(); self.tools.request = text; self.aim = None
         self.set(busy=True, reply="", fileList=[], last=text, pointing=False, asleep=False)
         threading.Thread(target=self.work, args=(text.strip(),), daemon=True).start()
@@ -205,16 +211,22 @@ def serve(agent):
         if method in ("Windows", "Cursor"):       # only the window manager may describe the screen
             if sender != owner[0]: return inv.return_value(None)
             agent.windows(a[0]) if method == "Windows" else agent.cursor_at(*a)
+        elif agent.locked: pass
         elif method == "Summon": agent.stop() if agent.v["busy"] else agent.toggle()     # the same keys call it and stop it
         elif method == "Stop": agent.stop() if agent.v["busy"] else agent.set(open=False, pointing=False)
         elif method == "Hide": agent.hideFor()
         inv.return_value(None)
     owner = [""]
+    def saver():
+        try: return desk.call("org.freedesktop.DBus", "/", "org.freedesktop.DBus", "GetNameOwner", GLib.Variant("(s)", ("org.freedesktop.ScreenSaver",))).unpack()[0]
+        except GLib.Error: return None
     def kwin(_c, _n, who): owner[0] = who; agent.tools.kwin.watch()
     b = desk.bus()
     b.register_object("/Agent", Gio.DBusNodeInfo.new_for_xml(API).interfaces[0], on, None, None)
     r = desk.call("org.freedesktop.DBus", "/", "org.freedesktop.DBus", "RequestName", GLib.Variant("(su)", ("org.tessera.Agent", 4))).unpack()[0]
     if r != 1: sys.exit("The agent is already running.")
+    b.signal_subscribe(None, "org.freedesktop.ScreenSaver", "ActiveChanged", None, None, 0,
+                       lambda c, sender, *a: sender == saver() and agent.lock(a[3].unpack()[0]))
     try:       # ask apps to describe their buttons, which is how the agent finds things
         desk.call("org.a11y.Bus", "/org/a11y/bus", "org.freedesktop.DBus.Properties", "Set", GLib.Variant("(ssv)", ("org.a11y.Status", "IsEnabled", GLib.Variant("b", True))))
     except GLib.Error: pass

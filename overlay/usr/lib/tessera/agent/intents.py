@@ -27,6 +27,8 @@ rule(r"(?:make (?:it|the screen) )?(brighter|dimmer)|(?:turn )?(?:the )?brightne
 rule(r"(play|pause|resume)(?: (?:the |my )?(?:music|song|video|it))?")(lambda m: ("system", {"action": "play_pause"}))
 rule(r"(?:play (?:the )?)?(next|previous|skip)(?: (?:song|track|one))?")(lambda m: ("system", {"action": "previous" if m[1].lower() == "previous" else "next"}))
 rule(r"lock(?: (?:the |my )?(?:screen|computer|pc))?")(lambda m: ("system", {"action": "lock"}))
+rule(r"(?:start|show|turn on) (?:the |my )?screen ?saver")(lambda m: ("system", {"action": "lock"}))
+rule(r"(?:change |set |switch )?(?:the |my )?(?:background|wallpaper) (?:to )?(?:the )?(glass|horizon|solid)(?: colou?r)?|(glass|horizon|solid)(?: colou?r)? (?:background|wallpaper)")(lambda m: ("system", {"action": "background", "value": (m[1] or m[2]).lower()}))
 rule(r"turn (on|off) (?:the )?(wi-?fi|bluetooth|airplay)|turn (?:the )?(wi-?fi|bluetooth|airplay) (on|off)")(
     lambda m: ("system", {"action": f"{(m[2] or m[3]).lower().replace('-', '')}_{(m[1] or m[4]).lower()}"}))
 rule(r"(?:change |set |turn )?(?:the )?(?:glow|colou?r)?\s*(?:to )?(cyan|violet|ember)(?: glow)?")(lambda m: ("system", {"action": "glow", "value": m[1].lower()}))

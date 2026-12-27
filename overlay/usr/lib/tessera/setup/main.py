@@ -68,6 +68,11 @@ class Backend(QObject):
         if which in ("cyan", "violet", "ember"):
             subprocess.Popen(["tessera-glow", which])
 
+    @Slot(str)
+    def background(self, which):
+        if which in ("glass", "horizon", "solid"):
+            subprocess.Popen(["tessera-background", which])
+
     @Slot()
     def openAI(self):
         subprocess.Popen(["tessera-ai"], start_new_session=True)

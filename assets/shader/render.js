@@ -1,12 +1,12 @@
-// node render.js OUT.png "r,g,b" "r,g,b" "r,g,b" [time] [w] [h]
+// node render.js OUT.png "r,g,b" "r,g,b" "r,g,b" [time] [w] [h] [scene.glsl|glass.glsl]
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const [out, a, b, s, t = 40, w = 3840, h = 2160] = process.argv.slice(2);
+const [out, a, b, s, t = 40, w = 3840, h = 2160, scene = 'scene.glsl'] = process.argv.slice(2);
 (async () => {
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const pg = await br.newPage();
   const v = x => `const vec3 ${x[0]}=vec3(${x[1].split(',').map(n => (+n / 255).toFixed(4))});`;
   const fs_ = `#version 300 es\nprecision highp float; out vec4 o; const float iTime=${(+t).toFixed(2)}; const vec2 iRes=vec2(${w}.,${h}.);`
-    + v(['hueA', a]) + v(['hueB', b]) + v(['spark', s]) + fs.readFileSync(path.join(__dirname, 'scene.glsl'), 'utf8')
+    + v(['hueA', a]) + v(['hueB', b]) + v(['spark', s]) + fs.readFileSync(path.join(__dirname, scene), 'utf8')
     + 'void main(){ vec2 q=gl_FragCoord.xy/iRes; o=vec4(scene(vec2((q.x-.5)*iRes.x/iRes.y,q.y)),1); }';
   const url = await pg.evaluate(([f, w, h]) => {
     const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('webgl2', { preserveDrawingBuffer: true });
