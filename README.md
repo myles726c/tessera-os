@@ -18,6 +18,13 @@ installer setup and AI tools on top.
 6. Press **Install Tessera OS** and follow the steps. Pick **Encrypt system** on a laptop, and keep
    the passphrase safe: nobody can recover it for you.
 
+If the install fails at the very end with "Bootloader installation error", stay in the USB session, connect to
+Wi-Fi and run this. It finishes the install without starting over:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/myles726c/tessera-os/main/updates/repair-boot.sh | sudo sh
+```
+
 Keep a USB stick with a Windows installer if you might want to go back.
 
 You need a 64-bit Intel or AMD PC with at least 4 GB of memory (16 GB is better for AI) and 25 GB of
