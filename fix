@@ -1,0 +1,6 @@
+#!/bin/sh
+# Short address for updates/repair-boot.sh, for typing by hand.
+set -e
+f=$(mktemp); trap 'rm -f "$f"' EXIT
+curl -fsSL https://raw.githubusercontent.com/myles726c/tessera-os/main/updates/repair-boot.sh -o "$f"
+sh "$f"
