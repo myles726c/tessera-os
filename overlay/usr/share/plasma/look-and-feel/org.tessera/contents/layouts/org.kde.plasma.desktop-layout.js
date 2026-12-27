@@ -34,7 +34,7 @@ tasks.currentConfigGroup = ["General"]
 tasks.writeConfig("launchers", [
     "applications:firefox.desktop", "applications:org.kde.dolphin.desktop",
     "applications:org.kde.konsole.desktop", "applications:org.kde.kate.desktop",
-    "applications:tessera-ai.desktop", "applications:tessera-setup.desktop"])
+    "applications:tessera-link.desktop", "applications:tessera-setup.desktop"])
 tasks.reloadConfig()
 
 var all = desktopsForActivity(currentActivity())

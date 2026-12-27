@@ -27,7 +27,9 @@ disk space. Secure Boot can stay on.
 
 | To do this | Do this |
 | --- | --- |
-| Ask the AI | Meta+Space (Meta is the Windows key) |
+| Ask Vortex to do something | Meta+Space (Meta is the Windows key). Press it again to stop |
+| Take back control while it works | Move the mouse |
+| Use your Mac with this PC | Mac Link |
 | Ask from a terminal | `ai how do I undo a git commit` |
 | Explain an error | `make 2>&1 \| ai what went wrong` |
 | Get a command, then decide | `ai do find the ten largest files here` |
@@ -37,9 +39,17 @@ disk space. Secure Boot can stay on.
 The AI needs one download (2 to 19 GB, your choice). After that it works offline, and what you type
 stays on the PC.
 
+## Vortex, the built-in agent
+
+Plain requests ("open Firefox", "volume 30%", "move this window left", "where is the save button") run at once
+with no AI model. Harder ones use the model on this PC, or Claude if you switch it on in Vortex's card; Claude then
+gets the text of the window you are using. Every action goes through one gate, `agent/policy.py`: it never touches
+password or permission windows, and asks before commands, sending, buying, deleting, installing or typing in a terminal.
+To remove it from your desktop: `touch ~/.config/tessera/agent-off`, then sign out and in.
+
 ## Updates
 
-Ubuntu security fixes install by themselves. To also get Tessera's own updates in Discover, run this once:
+Ubuntu security fixes install by themselves. To get Tessera's own updates in Discover, and the right NVIDIA driver if you need one, run this once:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/myles726c/tessera-os/apt/setup.sh | sudo sh
@@ -64,7 +74,7 @@ sudo ./build.sh
 
 The ISO lands in `out/`. The name, version and base are in `config.sh`, the package list is
 `packages.list`, and everything Tessera adds is in `overlay/`. After editing `assets/shader/scene.glsl`,
-run `assets/shader/build.sh`. `tests/test_ai.py` covers the AI tools and `tests/vm.py` drives a test VM.
+run `assets/shader/build.sh`. `tests/test_*.py` cover the AI tools, the agent's rules and Mac Link, and `tests/vm.py` drives a test VM.
 
 ## Sharing it
 

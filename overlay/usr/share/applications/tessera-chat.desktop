@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Tessera AI
+Comment=Chat with the AI that runs on this PC, and choose its model
+Exec=tessera-ai
+Icon=tessera-ai
+Categories=Utility;Development;
+Keywords=assistant;chat;llm;model;

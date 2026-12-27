@@ -1,0 +1,55 @@
+#!/bin/bash
+# Runs as root through pkexec. Opens and closes only what Mac Link needs, and only to the home network.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive
+LAN=(10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 fe80::/10 fc00::/7)
+user=$(id -nu "${PKEXEC_UID:?}"); home=$(getent passwd "$user" | cut -d: -f6)
+rules() { # rules allow|delete PROTO PORTS NAME
+  local n; for n in "${LAN[@]}"; do
+    if [ "$1" = allow ]; then ufw allow from "$n" to any port "$3" proto "$2" comment "tessera-$4" >/dev/null
+    else ufw --force delete allow from "$n" to any port "$3" proto "$2" >/dev/null 2>&1 || true; fi
+  done; }
+case "${1:-}" in
+  airplay-on|airplay-off) a=allow; [ "$1" = airplay-off ] && a=delete; rules $a tcp 35000:35002 airplay; rules $a udp 35000:35002 airplay ;;
+  devices-on|devices-off) a=allow; [ "$1" = devices-off ] && a=delete; rules $a tcp 1714:1764 devices; rules $a udp 1714:1764 devices ;;
+  keyboard-on|keyboard-off) a=allow; [ "$1" = keyboard-off ] && a=delete; rules $a tcp 24800 keyboard ;;
+  share-on)
+    IFS= read -r pass; [ "${#pass}" -ge 8 ] || { echo "Use at least 8 characters."; exit 3; }
+    if ! command -v smbd >/dev/null; then
+      apt-get -y -q -o DPkg::Lock::Timeout=300 update >/dev/null; apt-get -y -q -o DPkg::Lock::Timeout=300 install --no-install-recommends samba samba-vfs-modules >/dev/null
+    fi
+    [ -e /etc/samba/smb.conf ] && ! grep -q '^# Tessera' /etc/samba/smb.conf && cp /etc/samba/smb.conf /etc/samba/smb.conf.before-tessera
+    cat > /etc/samba/smb.conf <<S
+# Tessera Mac Link: one folder, one person, encrypted, home network only.
+[global]
+  server role = standalone server
+  server min protocol = SMB3_00
+  smb encrypt = required
+  map to guest = never
+  restrict anonymous = 2
+  disable netbios = yes
+  smb ports = 445
+  load printers = no
+  printcap name = /dev/null
+  hosts allow = 127. 10. 172.16.0.0/12 192.168. 169.254. fe80::/10 fc00::/7
+  hosts deny = ALL
+  vfs objects = fruit streams_xattr
+  fruit:metadata = stream
+  fruit:model = MacPro
+[Shared]
+  path = $home/Shared
+  valid users = $user
+  read only = no
+  follow symlinks = no
+  create mask = 0600
+  directory mask = 0700
+S
+    runuser -u "$user" -- mkdir -p "$home/Shared"
+    printf '%s\n%s\n' "$pass" "$pass" | smbpasswd -s -a "$user" >/dev/null
+    testparm -s >/dev/null 2>&1
+    systemctl disable -q --now nmbd winbind 2>/dev/null || true
+    systemctl enable -q smbd; systemctl restart smbd
+    rules allow tcp 445 share ;;
+  share-off) rules delete tcp 445 share; systemctl disable -q --now smbd 2>/dev/null || true; command -v smbpasswd >/dev/null && smbpasswd -x "$user" >/dev/null 2>&1 || true ;;
+  *) echo "Unknown item" >&2; exit 2 ;;
+esac

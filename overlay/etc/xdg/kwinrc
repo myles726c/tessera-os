@@ -3,11 +3,10 @@ blurEnabled=true
 contrastEnabled=false
 magiclampEnabled=true
 squashEnabled=false
-cubeEnabled=true
 
 [Effect-blur]
-BlurStrength=9
-NoiseStrength=3
+BlurStrength=6
+NoiseStrength=0
 
 [org.kde.kdecoration2]
 BorderSize=None

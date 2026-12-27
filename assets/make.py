@@ -20,26 +20,27 @@ def logo(cols=("#e9fbff", "#28e1ff", "#7b4dff"), bg=None):
     return s + ("</g>" if bg else "") + "</svg>"
 (out / "tessera.svg").write_text(logo())
 (out / "tessera-setup.svg").write_text(logo(bg=("#1a2547", "#080c1c", "#28e1ff")))
+(out / "tessera-link.svg").write_text(logo(("#ffffff", "#bff0ff", "#5aa9ff"), ("#1667c9", "#0a2350", "#9fd4ff")))
 (out / "tessera-ai.svg").write_text(logo(("#ffffff", "#d5c8ff", "#a98bff"), ("#5b2bd9", "#1a0d4a", "#b79bff")))
 for n in (256, 128, 64):
     subprocess.run(["rsvg-convert", "-w", str(n), out / "tessera.svg", "-o", out / f"logo-{n}.png"], check=True)
 
 # Clear glass, cut in nine pieces the way Plasma expects: a light tint, a bright
 # rim that catches the light at the top, and a hint of the accent at the bottom.
-def frame(alpha, r=22, pad=6, bar=False):
+def frame(alpha, r=28, pad=6, bar=False):
     N, m, L = 120, 120 - 2 * r, "#ffffff"; b = "#0b1326"
     s = ['<svg xmlns="http://www.w3.org/2000/svg" width="160" height="700" viewBox="0 0 160 700"><defs>'
          '<style id="current-color-scheme" type="text/css">.ColorScheme-Highlight{color:#28e1ff}</style></defs>']
     accent = 'class="ColorScheme-Highlight" fill="currentColor"'
-    fill = f'fill="{b}" fill-opacity="{alpha}"'; sheen = f'fill="{L}" fill-opacity=".055"'
+    fill = f'fill="{b}" fill-opacity="{alpha}"'; sheen = f'fill="{L}" fill-opacity=".075"'
     def rect(x, y, w, h, how): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {how}/>'
     def piece(i, x, y, w, h, *lines): s.append(f'<g id="{i}">' + rect(x, y, w, h, fill) + rect(x, y, w, h, sheen) + "".join(rect(*l) for l in lines) + "</g>")
     lit = lambda a: f'fill="{L}" fill-opacity="{a}"'
-    piece("top", r, 0, m, r, (r, 0, m, 1, lit(.55)), (r, 1, m, 1, lit(.14)))
-    piece("bottom", r, N - r, m, r, (r, N - 1, m, 1, lit(.22)), (r, N - 2, m, 1, accent + ' fill-opacity=".18"'))
-    piece("left", 0, r, r, m, (0, r, 1, m, lit(.30))); piece("right", N - r, r, r, m, (N - 1, r, 1, m, lit(.30)))
+    piece("top", r, 0, m, r, (r, 0, m, 1, lit(.62)), (r, 1, m, 1, lit(.20)), (r, 2, m, 2, lit(.06)))
+    piece("bottom", r, N - r, m, r, (r, N - 1, m, 1, lit(.34)), (r, N - 2, m, 1, lit(.09)))
+    piece("left", 0, r, r, m, (0, r, 1, m, lit(.44)), (1, r, 1, m, lit(.10))); piece("right", N - r, r, r, m, (N - 1, r, 1, m, lit(.26)))
     piece("center", r, r, m, m)
-    for i, x, y, sx, sy, a in (("topleft", 0, 0, 1, 1, .5), ("topright", N, 0, -1, 1, .5), ("bottomleft", 0, N, 1, -1, .26), ("bottomright", N, N, -1, -1, .26)):
+    for i, x, y, sx, sy, a in (("topleft", 0, 0, 1, 1, .72), ("topright", N, 0, -1, 1, .44), ("bottomleft", 0, N, 1, -1, .32), ("bottomright", N, N, -1, -1, .48)):
         q = f"M0 {r}A{r} {r} 0 0 1 {r} 0V{r}Z"
         s.append(f'<g id="{i}"><g transform="translate({x} {y}) scale({sx} {sy})"><path d="{q}" {fill}/><path d="{q}" {sheen}/>'
                  f'<path d="M0 {r}A{r} {r} 0 0 1 {r} 0V1A{r-1} {r-1} 0 0 0 1 {r}Z" {lit(a)}/></g></g>')
@@ -53,8 +54,8 @@ def frame(alpha, r=22, pad=6, bar=False):
         for pre, how in (("north-", None), ("north-mask-", 'fill="#000"')):
             for i, x, y, w, h in (("topleft", 0, 0, k, k), ("top", k, 0, 60, k), ("topright", 60 + k, 0, k, k), ("left", 0, k, k, 30), ("center", k, k, 60, 30), ("right", 60 + k, k, k, 30),
                                   ("bottomleft", 0, 30 + k, k, k), ("bottom", k, 30 + k, 60, k), ("bottomright", 60 + k, 30 + k, k, k)):
-                body = rect(x, y + Y, w, h, how or f'fill="{b}" fill-opacity="{round(alpha * .62, 2)}"')
-                if not how and i.startswith("bottom"): body += rect(x, y + Y + k - 1, w, 1, lit(.16))
+                body = rect(x, y + Y, w, h, how or f'fill="{b}" fill-opacity="{round(alpha * .45, 2)}"')
+                if not how and i.startswith("bottom"): body += rect(x, y + Y + k - 1, w, 1, lit(.05))
                 s.append(f'<g id="{pre}{i}">{body}</g>')
             Y += 60
         for i, w, h in (("top", 9, 1), ("bottom", 9, 2), ("left", 8, 9), ("right", 8, 9)): s.append(rect(130, 10 * len(s), w, h, 'fill="none"').replace("<rect", f'<rect id="north-hint-{i}-margin"'))
@@ -63,15 +64,19 @@ def frame(alpha, r=22, pad=6, bar=False):
     return "".join(s) + "</svg>"
 T = root / "usr/share/plasma/desktoptheme/tessera"; (root / "usr/share/color-schemes").mkdir(parents=True, exist_ok=True)
 for sub, k in (("", 0), ("translucent/", -.06), ("solid/", 1)):
-    for f, a, r, p in (("widgets/panel-background", .26, 22, 5), ("dialogs/background", .50, 22, 7), ("widgets/tooltip", .66, 12, 6), ("widgets/background", .34, 22, 9)):
+    for f, a, r, p in (("widgets/panel-background", .16, 28, 5), ("dialogs/background", .42, 28, 8), ("widgets/tooltip", .60, 14, 6), ("widgets/background", .24, 28, 9)):
         d = T / f"{sub}{f}.svg"; d.parent.mkdir(parents=True, exist_ok=True)
         # "solid" is what Plasma uses next to maximized windows, where text needs more backing.
-        d.write_text(frame({1: .80}.get(k, round(a + k, 2)), r, p, bar="panel" in f))
+        a_ = {1: .78}.get(k, round(a + k, 2)); art = frame(a_, 12 if "panel" in f else r, p, bar="panel" in f)
+        if "panel" in f:                 # small corners keep the top bar slim; the dock gets its own set, round enough for a pill
+            dock = frame(a_, r, p); dock = dock[dock.index("</defs>") + 7:-6].replace('id="', 'id="south-')
+            art = art.replace('width="160"', 'width="400"').replace('0 0 160 700', '0 0 400 700')[:-6] + f'<g transform="translate(200 0)">{dock}</g></svg>'
+        d.write_text(art)
 
 # Window frame (Aurorae): round glass buttons on the left.
 D = root / "usr/share/aurorae/themes/TesseraGlass"; D.mkdir(parents=True, exist_ok=True)
 def deco(bg, op, rim):
-    r, t = 14, 34; W = 100; m = W - 2 * r
+    r, t = 16, 34; W = 100; m = W - 2 * r
     f = f'fill="{bg}" fill-opacity="{op}"'; w = f'fill="#fff" fill-opacity="{rim}"'
     return (f'<g id="PRE-top"><rect x="{r}" y="0" width="{m}" height="{t}" {f}/><rect x="{r}" y="0" width="{m}" height="1" {w}/></g>'
             f'<g id="PRE-topleft"><path d="M0 {t}V{r}A{r} {r} 0 0 1 {r} 0V{t}Z" {f}/><path d="M0 {r}A{r} {r} 0 0 1 {r} 0V1A{r-1} {r-1} 0 0 0 1 {r}Z" {w}/></g>'

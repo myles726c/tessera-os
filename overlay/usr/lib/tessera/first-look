@@ -1,10 +1,11 @@
 #!/bin/sh
 # On a slow PC the menu and clock can save their defaults over our layout while they start.
 # At the first login, set those few values again once the desktop is up, and check they stayed.
-done_file="${XDG_CONFIG_HOME:-$HOME/.config}/tessera/first-look"
+done_file="${XDG_CONFIG_HOME:-$HOME/.config}/tessera/first-look-2"
 [ -e "$done_file" ] && exit 0
 script='
 var want = {
+  "org.kde.plasma.icontasks": [["General", "launchers"]],
   "org.kde.plasma.kickoff": [["General", "icon", "tessera"]],
   "org.kde.plasma.digitalclock": [["Appearance", "dateDisplayFormat", "1"], ["Appearance", "autoFontAndSize", "false"],
     ["Appearance", "fontFamily", "Inter Variable"], ["Appearance", "fontSize", "10"], ["Appearance", "fontWeight", "500"]]
@@ -15,6 +16,10 @@ panels().forEach(function (p) { p.widgets().forEach(function (w) {
   seen++; var c = 0;
   list.forEach(function (v) {
     w.currentConfigGroup = [v[0]];
+    if (v[1] === "launchers") {                    // add Mac Link once, keep everything the person pinned
+      var l = String(w.readConfig(v[1], "")); if (l.indexOf("tessera-link") >= 0) return;
+      w.writeConfig(v[1], l.split(",").filter(function (x) { return x && x.indexOf("tessera-ai.desktop") < 0 }).concat(["applications:tessera-link.desktop"])); c++; return;
+    }
     if (String(w.readConfig(v[1], "")) !== v[2]) { w.writeConfig(v[1], v[2]); c++; }
   });
   if (c) { w.reloadConfig(); changed += c; }

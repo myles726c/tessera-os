@@ -134,7 +134,7 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setApplicationName("tessera-ai")
     app.setApplicationDisplayName("Tessera AI")
-    app.setDesktopFileName("tessera-ai")
+    app.setDesktopFileName("tessera-chat")
     app.setWindowIcon(QIcon.fromTheme("tessera-ai"))
     engine = QQmlApplicationEngine()
     backend = Backend()

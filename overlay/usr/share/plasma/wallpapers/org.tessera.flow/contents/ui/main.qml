@@ -2,8 +2,8 @@ import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.taskmanager as TaskManager
 
-// Shows a still picture, then fades into the live scene at the same moment in
-// time. The scene pauses behind maximized windows and stays off on slow graphics.
+// Shows a still picture, then fades into the live scene. It drifts for a while after you
+// arrive or uncover the desktop, then eases to a stop, so a resting PC does no drawing at all.
 WallpaperItem {
     id: root
     readonly property string glow: root.configuration.Glow || "cyan"
@@ -29,7 +29,7 @@ WallpaperItem {
         sourceComponent: Item {
             id: stage
             opacity: 0
-            Component.onCompleted: opacity = 1
+            Component.onCompleted: { opacity = 1; wake() }
             Behavior on opacity { NumberAnimation { duration: 1500 } }
             ShaderEffect {
                 id: fx
@@ -46,7 +46,12 @@ WallpaperItem {
                 layer.smooth: true
                 layer.textureSize: { const k = Math.min(1, 1200 / Math.max(1, height)); return Qt.size(Math.round(width * k), Math.round(height * k)) }
             }
-            Timer { interval: 33; repeat: true; running: root.covering === 0; onTriggered: fx.iTime += 0.033 }
+            property real pace: 0
+            NumberAnimation on pace { id: ease; running: false; to: 0; duration: 6000; easing.type: Easing.OutCubic }
+            Timer { id: calm; interval: 25000; onTriggered: ease.restart() }
+            function wake() { ease.stop(); pace = 1; calm.restart() }
+            Connections { target: root; function onCoveringChanged() { if (root.covering === 0) stage.wake() } }
+            Timer { interval: 33; repeat: true; running: root.covering === 0 && stage.pace > .002; onTriggered: fx.iTime += 0.033 * stage.pace }
             FrameAnimation {
                 id: probe
                 running: root.covering === 0 && currentFrame < 60

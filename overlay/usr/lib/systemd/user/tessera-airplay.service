@@ -1,0 +1,21 @@
+[Unit]
+Description=AirPlay to this PC
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionPathExists=%h/.config/tessera/airplay.env
+
+[Service]
+EnvironmentFile=%h/.config/tessera/airplay.env
+ExecStart=/usr/bin/uxplay -n Tessera -nh -p 35000 -pin ${PIN} -reg -nofreeze
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+MemoryMax=1G
+
+[Install]
+WantedBy=graphical-session.target

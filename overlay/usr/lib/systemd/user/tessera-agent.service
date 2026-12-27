@@ -1,0 +1,18 @@
+[Unit]
+Description=Vortex, the agent on the desktop
+PartOf=graphical-session.target
+After=plasma-core.target
+ConditionPathExists=!%h/.config/tessera/agent-off
+
+[Service]
+ExecStart=/usr/bin/python3 -OO /usr/lib/tessera/agent/main.py
+Restart=on-failure
+RestartSec=3
+# Nothing it starts can ever gain more rights than the person has.
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+MemoryMax=1500M
+OOMScoreAdjust=300

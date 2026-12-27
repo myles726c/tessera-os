@@ -1,11 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Tessera AI
-Comment=Chat with the AI that runs on this PC
-Exec=tessera-ai
+Name=Vortex
+Comment=Ask this PC to do something
+Exec=gdbus call --session --dest org.tessera.Agent --object-path /Agent --method org.tessera.Agent.Summon
 Icon=tessera-ai
-Categories=Utility;Development;
-Keywords=assistant;chat;llm;
-SingleMainWindow=true
-StartupWMClass=tessera-ai
+Categories=Utility;
+Keywords=assistant;agent;ai;
+StartupNotify=false
 X-KDE-Shortcuts=Meta+Space

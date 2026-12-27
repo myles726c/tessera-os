@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Vortex
+Comment=The agent built into this PC
+Exec=gdbus call --session --dest org.tessera.Agent --object-path /Agent --method org.tessera.Agent.Summon
+Icon=tessera-ai
+NoDisplay=true

@@ -21,7 +21,7 @@ Section: misc
 Priority: optional
 Maintainer: Tessera OS <noreply@example.invalid>
 Installed-Size: $(du -sk "$P/usr" | cut -f1)
-Depends: python3
+Depends: python3, python3-gi, gir1.2-atspi-2.0, at-spi2-core, qml6-module-org-kde-layershell, avahi-daemon, avahi-utils, libnss-mdns, uxplay, gstreamer1.0-plugins-bad, gstreamer1.0-libav, kdeconnect, deskflow
 Description: Tessera OS desktop, AI tools and Setup app
  The look, the AI assistant and Tessera Setup. Sign out and back in after an update.
 C
@@ -30,8 +30,20 @@ cat > "$P/DEBIAN/postinst" <<'C'
 set -e
 [ "$1" = configure ] || exit 0
 python3 -m compileall -q /usr/lib/tessera || true
+# Clearer glass for PCs installed from the first image, only if the file is still as it shipped.
+f=/etc/xdg/kwinrc
+if [ -f "$f" ] && grep -qx BlurStrength=9 "$f" && grep -qx NoiseStrength=3 "$f"; then
+  sed -i 's/^BlurStrength=9$/BlurStrength=6/;s/^NoiseStrength=3$/NoiseStrength=0/;/^cubeEnabled=true$/d' "$f"
+fi
 if command -v gtk-update-icon-cache >/dev/null; then gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true; fi
 C
+mkdir -p "$P/etc/apt/apt.conf.d"
+cat > "$P/etc/apt/apt.conf.d/53tessera-browser" <<'C'
+// The browser gets its security fixes automatically too. Tessera's own updates wait for you in Discover.
+Unattended-Upgrade::Origins-Pattern { "site=packages.mozilla.org"; };
+C
+mkdir -p "$P/etc/xdg"; printf '[General]\n# Search by file name. Reading inside every file costs too much.\nonly basic indexing=true\n' > "$P/etc/xdg/baloofilerc"
+printf '/etc/apt/apt.conf.d/53tessera-browser\n/etc/xdg/baloofilerc\n' > "$P/DEBIAN/conffiles"
 printf '#!/bin/sh\nset -e\nfind /usr/lib/tessera -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true\n' > "$P/DEBIAN/prerm"
 chmod 755 "$P/DEBIAN/postinst" "$P/DEBIAN/prerm"
 dpkg-deb --root-owner-group -Zxz --build "$P" "$O/tessera-desktop_${V}_all.deb"
