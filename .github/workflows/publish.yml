@@ -22,7 +22,9 @@ jobs:
       - if: steps.key.outputs.ok
         run: |
           sudo apt-get update -q && sudo apt-get install -qy imagemagick librsvg2-bin apt-utils restic
-          for t in ai agent link drop backup; do python3 -W ignore tests/test_$t.py; done
+          set -e; for f in $(grep -rlE "^#!.*python|^import |^from |^\"\"\"" overlay/usr/lib/tessera overlay/usr/bin | grep -vE "qml|json|html"); do python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read())" "$f"; done
+          for f in overlay/usr/bin/tessera* overlay/usr/lib/tessera/first-look overlay/usr/lib/tessera/set-wallpaper updates/*.sh; do head -1 "$f" | grep -q "sh$" && bash -n "$f"; done
+          for t in ai agent link drop backup voice; do python3 -W ignore tests/test_$t.py; done
           . ./config.sh
           updates/build.sh site "$OS_VERSION.$GITHUB_RUN_NUMBER"
           updates/publish.sh site

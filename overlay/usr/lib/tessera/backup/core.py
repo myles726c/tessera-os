@@ -116,7 +116,7 @@ def set_up(uuid, password, host=None):
     try:
         if (repo / "config").exists():
             c, _, e = ask(repo, "cat", "config", key=tmp)
-            if c: raise BackupError("This PC already has a backup on that drive, with a different password. Use that password." if c == 12 else why(c, e))
+            if c: raise BackupError("This PC already has a backup on that drive, with a different password. Use that password." if c == 12 or "wrong password" in e.lower() else why(c, e))
         else:
             try: repo.mkdir(parents=True, exist_ok=True)
             except OSError as e: raise BackupError(why(1, str(e))) from e

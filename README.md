@@ -35,6 +35,7 @@ disk space. Secure Boot can stay on.
 | To do this | Do this |
 | --- | --- |
 | Ask Vortex to do something | Meta+Space (Meta is the Windows key). Press it again to stop |
+| Talk to Vortex | Hold Meta+Z, or press and hold the vortex, speak, then let go |
 | Take back control while it works | Move the mouse |
 | Connect a phone or Mac | Link |
 | Back up your files, or get them back | Backup, or `tessera-backup now` |

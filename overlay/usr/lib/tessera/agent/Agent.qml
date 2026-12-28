@@ -42,9 +42,9 @@ Instantiator {
         readonly property bool here: all.home === modelData || all.home?.name === modelData.name
         readonly property real inch: Math.max(72, Math.min(200, modelData.pixelDensity * 25.4))
         readonly property real full: Math.round(Math.max(96, Math.min(230, inch * 1.5)))
-        readonly property real size: agent.small && !agent.busy && !card.visible && !hover.hovered ? Math.round(full * .56) : full
+        readonly property real size: agent.small && !agent.busy && !agent.listening && !card.visible && !hover.hovered ? Math.round(full * .56) : full
         readonly property var area: agent.area                       // x, y, w, h of the usable part of this monitor
-        readonly property bool awake: agent.busy || card.visible || hover.hovered || mark.visible
+        readonly property bool awake: agent.busy || agent.listening || card.visible || hover.hovered || mark.visible
 
         readonly property Window w1: Overlay {
             on: root.modelData; id: orbWin
@@ -57,13 +57,13 @@ Instantiator {
             Behavior on py { enabled: orbWin.visible; NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
             ShaderEffect {
                 id: fx
-                anchors.centerIn: parent; width: root.size; height: width
+                anchors.centerIn: parent; width: Math.min(root.full, root.size * (agent.listening ? .80 + .20 * agent.level : 1)); height: width
                 opacity: root.awake ? 1 : agent.small ? .62 : .92
-                Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: agent.listening ? 70 : 260; easing.type: Easing.OutCubic } }
                 Behavior on opacity { NumberAnimation { duration: 260 } }
                 property real t: 0
-                property real busy: agent.busy ? 1 : 0
-                property color tone: agent.waiting ? "#ffb14a" : Qt.color("#1f7bff")
+                property real busy: agent.busy || agent.listening ? 1 : 0
+                property color tone: agent.waiting ? "#ffb14a" : agent.listening ? "#25d0ff" : Qt.color("#1f7bff")
                 Behavior on busy { NumberAnimation { duration: 500 } }
                 Behavior on tone { ColorAnimation { duration: 300 } }
                 fragmentShader: "vortex.frag.qsb"
@@ -72,7 +72,7 @@ Instantiator {
                 Timer { interval: 100; repeat: true; running: orbWin.visible && !root.awake && !agent.asleep; onTriggered: fx.t += .06 }
             }
             HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: agent.toggle() }
+            TapHandler { longPressThreshold: .35; onTapped: agent.toggle(); onLongPressed: agent.talk(); onPressedChanged: if (!pressed) agent.hush() }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: agent.hideFor() }
             DragHandler { target: null; onActiveChanged: if (!active) agent.dropped(centroid.scenePosition.x - centroid.scenePressPosition.x, centroid.scenePosition.y - centroid.scenePressPosition.y) }
         }
@@ -123,12 +123,18 @@ Instantiator {
                         Pill { text: "Allow once"; strong: true; Layout.fillWidth: true; focusPolicy: Qt.NoFocus; enabled: agent.canAllow; onClicked: agent.answer(true) }
                     }
                 }
+                QQC2.Label { visible: agent.heard.length > 0 && !agent.waiting; Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: "“" + agent.heard + "”"; color: "#8fc4ff"; font { pixelSize: 14; italic: true } }
+                ColumnLayout {
+                    visible: agent.needVoice; Layout.fillWidth: true; spacing: 8
+                    QQC2.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: "#eaf3ff"; font.pixelSize: 15; text: agent.getting > 0 ? "Getting voice ready… " + Math.round(agent.getting * 100) + "%" : "To hear you, I need one download (148 MB). After that, your voice never leaves this PC." }
+                    Pill { visible: agent.getting === 0; text: "Download voice"; strong: true; Layout.fillWidth: true; onClicked: agent.getVoice() }
+                }
                 RowLayout {
                     Layout.fillWidth: true; spacing: 8; visible: !agent.waiting
                     QQC2.TextField {
                         id: ask
                         Layout.fillWidth: true; implicitHeight: 42; leftPadding: 16; rightPadding: 16; enabled: !agent.busy; maximumLength: 2000
-                        placeholderText: agent.busy ? "Working…" : "Ask me to do something"; color: "#fff"; placeholderTextColor: "#9db2d2"; font.pixelSize: 15
+                        placeholderText: agent.busy ? "Working…" : "Ask, or hold Meta+Z to talk"; color: "#fff"; placeholderTextColor: "#9db2d2"; font.pixelSize: 15
                         background: Rectangle { radius: 21; color: "#26ffffff"; border { width: 1; color: ask.activeFocus ? "#7fb4ff" : "#30ffffff" } }
                         onAccepted: if (text.trim()) { agent.submit(text); text = "" }
                         Keys.onEscapePressed: agent.busy ? agent.stop() : agent.toggle()

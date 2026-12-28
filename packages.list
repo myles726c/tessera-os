@@ -33,7 +33,7 @@ ripgrep fd-find fzf bat jq tmux btop neovim starship zoxide eza direnv shellchec
 # --- Backup
 restic fuse3 udisks2
 # --- Mac Link and the agent
-uxplay gstreamer1.0-plugins-bad gstreamer1.0-libav kdeconnect deskflow avahi-utils
+uxplay gstreamer1.0-plugins-bad gstreamer1.0-libav kdeconnect deskflow avahi-utils whisper.cpp
 python3-gi gir1.2-atspi-2.0 at-spi2-core qml6-module-org-kde-layershell qml6-module-org-kde-prison
 # --- AI
 llama.cpp-tools libggml0-backend-vulkan

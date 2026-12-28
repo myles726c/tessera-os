@@ -84,6 +84,8 @@ class Gate(unittest.TestCase):
                 os.environ["HOME"] = old
 
     def test_free(self):
+        self.assertEqual(self.v("type_text", {"text": "- a\n- b"}, active="org.kde.kate"), "ok")
+        for w in ("firefox", "org.kde.konsole", "kate-evil", "discord"): self.assertEqual(self.v("type_text", {"text": "- a\n- b"}, active=w), "ask")
         self.assertEqual(self.v("click", active="firefox", element={"role": "link", "name": "Next page"}), "ok")
         self.assertEqual(self.v("press_key", {"keys": "enter"}, active="firefox", element={"role": "entry", "name": "Search or enter address"}), "ok")
         self.assertEqual(self.v("open", {"target": "firefox"}), "ok")

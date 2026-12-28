@@ -21,7 +21,7 @@ Section: misc
 Priority: optional
 Maintainer: Tessera OS <noreply@example.invalid>
 Installed-Size: $(du -sk "$P/usr" | cut -f1)
-Depends: python3, python3-gi, gir1.2-atspi-2.0, at-spi2-core, qml6-module-org-kde-layershell, qml6-module-org-kde-prison, avahi-daemon, avahi-utils, libnss-mdns, uxplay, gstreamer1.0-plugins-bad, gstreamer1.0-libav, kdeconnect, deskflow, restic, fuse3, udisks2
+Depends: python3, python3-gi, gir1.2-atspi-2.0, at-spi2-core, qml6-module-org-kde-layershell, qml6-module-org-kde-prison, avahi-daemon, avahi-utils, libnss-mdns, uxplay, gstreamer1.0-plugins-bad, gstreamer1.0-libav, kdeconnect, deskflow, restic, fuse3, udisks2, whisper.cpp
 Description: Tessera OS desktop, AI tools and Setup app
  The look, the AI assistant and Tessera Setup. Sign out and back in after an update.
 C

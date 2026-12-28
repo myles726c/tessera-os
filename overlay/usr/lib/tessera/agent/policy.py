@@ -12,6 +12,8 @@ from urllib.parse import urlparse
 OFF_LIMITS = re.compile(r"polkit|kwallet|ksecret|keepass|bitwarden|1password|kscreenlocker|sddm|xdg-desktop-portal|pinentry|ksshaskpass|tessera-agent", re.I)
 # Typing here can run programs.
 TERMINALS = re.compile(r"konsole|yakuake|xterm|terminal|alacritty|kitty|foot|krunner|wezterm", re.I)
+# A new line here is just a new line; in a chat or a web page it can send something.
+EDITORS = re.compile(r"^(org\.kde\.)?(kate|kwrite)$|libreoffice-writer|^code$", re.I)
 RISKY = re.compile(r"\b(delete|remove|erase|format|wipe|empty|discard|overwrite|reset|uninstall|install|update|send|post|publish|tweet|reply|share|"
                    r"submit|sign|agree|accept|allow|authori[sz]e|grant|approve|confirm|buy|pay|purchase|order|checkout|check out|subscribe|donate|"
                    r"transfer|withdraw|bid|book|restart|reboot|shut ?down|log ?out|sign ?out|unlock|disable|yes)\b", re.I)
@@ -57,7 +59,7 @@ def check(tool, args, ctx):
         text = str(args.get("text", ""))
         if TERMINALS.search(active):
             return "ask", "Type this in a terminal? It can run programs."
-        if "\n" in text and not direct:
+        if "\n" in text and not direct and not EDITORS.search(active):
             return "ask", "This text presses Enter, which can send it. Go ahead?"
         return "ok", ""
     if tool == "press_key":

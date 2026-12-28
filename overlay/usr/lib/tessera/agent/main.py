@@ -3,16 +3,16 @@ import json, os, sys, threading, time
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), "/usr/lib/tessera"]
 from PySide6.QtCore import QObject, Property, QPointF, QTimer, Signal, Slot, QUrl
 from PySide6.QtGui import QIcon
-from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQml import QQmlApplicationEngine, QQmlEngine
 from PySide6.QtWidgets import QApplication
 import desk
 from gi.repository import Gio, GLib
-import brain, intents, tools
+import brain, intents, tools, voice
 from tessera_ai import core
 
 API = """<node><interface name="org.tessera.Agent">
 <method name="Windows"><arg type="s" direction="in"/></method><method name="Cursor"><arg type="d" direction="in"/><arg type="d" direction="in"/></method>
-<method name="Summon"/><method name="Stop"/><method name="Hide"/></interface></node>"""
+<method name="Summon"/><method name="Talk"/><method name="Hush"/><method name="Stop"/><method name="Hide"/></interface></node>"""
 SETTINGS = desk.CONF / "agent.json"
 
 
@@ -25,11 +25,12 @@ class Agent(QObject):
         self._ui.connect(lambda f: f())
         try: self.conf = {"brain": "local", "home": None, **json.loads(SETTINGS.read_text())}
         except (OSError, ValueError): self.conf = {"brain": "local", "home": None}
-        self.v = dict(shown=True, open=False, busy=False, waiting=False, canAllow=False, pointing=False, small=False, asleep=False, question="", detail="", label="", reply="", last="",
+        self.v = dict(shown=True, open=False, busy=False, waiting=False, canAllow=False, pointing=False, small=False, asleep=False, listening=False, needVoice=False, level=0.0, getting=0.0, heard="", question="", detail="", label="", reply="", last="",
                       fileList=[], area=[0, 0, 1440, 900], spot=QPointF(1300, 760), target=QPointF(0, 0))
         self.locked = False
         self.history, self.tools, self.ok, self.gate = [], tools.Tools(self), False, threading.Event()
         self.aim, self.cursor, self.seen = None, None, threading.Event()
+        self.ear, self.spoken = voice.Ear(lambda v: self.later(lambda: self.v["listening"] and self.set(level=v))), False
         self.rest = QTimer(self, singleShot=True, interval=60000); self.rest.timeout.connect(lambda: self.set(asleep=True)); self.rest.start()
         self.unpoint = QTimer(self, singleShot=True, interval=9000); self.unpoint.timeout.connect(lambda: self.set(pointing=False))
         self.settle = QTimer(self, singleShot=True, interval=700); self.settle.timeout.connect(self.place)
@@ -98,17 +99,58 @@ class Agent(QObject):
         x, y, w, h = el["box"]; f = self.tools.front(); self.shownfor = f and (f["id"], f["box"], f["title"])
         self.later(lambda: (self.set(target=QPointF(x + w / 2, y + h / 2), label=el["name"][:40], pointing=True), self.unpoint.start()))
 
+    # --- voice
+    @Slot()
+    def talk(self):
+        if self.v["busy"] or self.v["waiting"] or self.v["listening"] or self.locked: return
+        self.away = False
+        if not voice.ready(): return self.set(open=True, shown=True, needVoice=True, reply="", fileList=[])
+        self.ear.start(); self.set(listening=True, shown=True, level=0.0, heard="", reply="", needVoice=False, pointing=False, asleep=False, fileList=[])
+        self.enough = QTimer(self, singleShot=True, interval=voice.LONGEST * 1000); self.enough.timeout.connect(self.hush); self.enough.start()
+
+    @Slot()
+    def hush(self):
+        if not self.v["listening"]: return
+        self.enough.stop(); self.set(listening=False, level=0.0, busy=True)
+        def go():
+            t = err = ""
+            try:
+                if self.ear.stop() < .45: err = "Keep holding while you speak, then let go."
+                else: t = self.ear.text()
+            except desk.DeskError as e: err = str(e)
+            except Exception as e: err = "I couldn't listen just now."; print(f"{type(e).__name__}: {e}", file=sys.stderr)
+            def end():
+                self.set(busy=False)
+                if t and not self.locked: self.set(heard=t); self.submit(t, True)
+                elif err: self.set(reply=err, open=True)
+            self.later(end)
+        threading.Thread(target=go, daemon=True).start()
+
+    @Slot()
+    def getVoice(self):
+        if self.v["getting"]: return
+        self.set(getting=.001)
+        def go():
+            err = ""
+            try: voice.download(lambda p: self.later(lambda: self.set(getting=max(.001, round(p, 2)))))
+            except core.AIError as e: err = str(e)
+            self.later(lambda: self.set(getting=0.0, needVoice=bool(err), reply=err or "Ready! Hold Meta+Z, or press and hold the vortex, and speak. Let go when you're done."))
+        threading.Thread(target=go, daemon=True).start()
+
     # --- requests
     def lock(self, on):
         """A locked PC does nothing, and forgets what was on the card."""
         self.locked = on
-        if on: self.stop("The screen locked, so I stopped."); self.set(open=False, pointing=False, reply="", fileList=[])
+        if on:
+            if self.v["listening"]: self.ear.stop(); self.set(listening=False)
+            self.stop("The screen locked, so I stopped."); self.set(open=False, pointing=False, reply="", fileList=[])
 
     @Slot(str)
-    def submit(self, text):
+    def submit(self, text, spoken=False):
+        self.spoken = spoken
         if self.v["busy"] or self.locked or not text.strip(): return
         self.tools.halt.clear(); self.tools.request = text; self.aim = None
-        self.set(busy=True, reply="", fileList=[], last=text, pointing=False, asleep=False)
+        self.set(busy=True, reply="", fileList=[], needVoice=False, heard=text if spoken else "", last=text, pointing=False, asleep=False)
         threading.Thread(target=self.work, args=(text.strip(),), daemon=True).start()
 
     def work(self, text):
@@ -119,7 +161,8 @@ class Agent(QObject):
                 for i, (tool, a) in enumerate(steps):
                     if tool == "stop": break
                     if i: time.sleep(1.2 if steps[i - 1][0] == "open" else .15)     # let a new window appear
-                    out = t.run(tool, a, direct=True)
+                    # A misheard word must not press Delete, so spoken clicks and typing get the careful treatment.
+                    out = t.run(tool, a, direct=not (self.spoken and tool in ("click", "type_text", "press_key")))
                     out = out if isinstance(out, str) else "Done."
                 quiet = len(out) < 60 and steps[-1][0] in ("open", "window", "system", "web_search", "scroll", "press_key", "type_text", "click", "stop") or out.startswith("It's here")     # the pointer says it all; the card would cover it
             else:
@@ -135,7 +178,8 @@ class Agent(QObject):
         if self.history and self.history[-1]["role"] == "user": self.history.pop()
         def done():
             why = getattr(self, "why", ""); self.why = ""
-            self.set(busy=False, reply=why or out, open=bool(self.v["open"] and not quiet) or bool(why)); self.rest.start(); self.settle.start()
+            self.set(busy=False, reply=why or out, open=not quiet or bool(why))      # an answer always shows, also after speaking with the card closed
+            self.rest.start(); self.settle.start()
         self.later(done)
 
     def watch_cursor(self, on):
@@ -154,7 +198,11 @@ class Agent(QObject):
         if self.v["waiting"] and (not yes or self.v["canAllow"]): self.ok = yes; self.gate.set()
 
     @Slot(str, result=QObject)
-    def monitor(self, name): return next((s for s in QApplication.screens() if s.name() == name), None)
+    def monitor(self, name):
+        s = next((s for s in QApplication.screens() if s.name() == name), None)
+        # Without this the QML engine believes it owns the monitor, deletes it when it tidies up, and the agent crashes.
+        if s: QQmlEngine.setObjectOwnership(s, QQmlEngine.ObjectOwnership.CppOwnership)
+        return s
 
     # --- the card
     @Slot()
@@ -192,7 +240,7 @@ class Agent(QObject):
 
     brain = Property(str, lambda s: s.conf["brain"], notify=changed)
     hasClaude = Property(bool, lambda s: bool(brain.claude_path()), notify=changed)
-    for _n, _t in dict(shown=bool, open=bool, busy=bool, waiting=bool, canAllow=bool, pointing=bool, small=bool, asleep=bool, question=str, detail=str, label=str, reply=str, last=str).items():
+    for _n, _t in dict(shown=bool, open=bool, busy=bool, waiting=bool, canAllow=bool, pointing=bool, small=bool, asleep=bool, listening=bool, needVoice=bool, level=float, getting=float, heard=str, question=str, detail=str, label=str, reply=str, last=str).items():
         locals()[_n] = Property(_t, lambda s, n=_n: s.v[n], notify=changed)
     fileList = Property("QStringList", lambda s: s.v["fileList"], notify=changed)
     area = Property("QVariantList", lambda s: s.v["area"], notify=changed)
@@ -205,6 +253,19 @@ t.timeout.connect(() => callDBus("org.tessera.Agent", "/Agent", "org.tessera.Age
 workspace.cursorPosChanged.connect(() => { if (!t.active) t.start(); });"""
 
 
+def hold_key(b, agent):
+    """Meta+Z, held down. A normal shortcut only says it was pressed, so this also listens for the release."""
+    acc = ("org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel"); act = ["tessera-agent", "talk", "Vortex", "Hold to talk"]
+    try:
+        desk.call(*acc, "doRegister", GLib.Variant("(as)", (act,)))
+        for flags in (8, 2):       # 8 records the default; 2 sets it now, keeping any key the person chose instead
+            desk.call(*acc, "setShortcut", GLib.Variant("(asaiu)", (act, [0x10000000 | ord("Z")], flags)))
+        path = desk.call(*acc, "getComponent", GLib.Variant("(s)", (act[0],))).unpack()[0]
+    except GLib.Error as e: return print("hold to talk:", e, file=sys.stderr)
+    for sig, f in (("globalShortcutPressed", agent.talk), ("globalShortcutReleased", agent.hush)):
+        b.signal_subscribe("org.kde.kglobalaccel", "org.kde.kglobalaccel.Component", sig, path, None, 0, lambda c, s, p, i, n, a, f=f: a.unpack()[1] == "talk" and f())
+
+
 def serve(agent):
     def on(conn, sender, path, iface, method, args, inv):
         a = args.unpack()
@@ -214,6 +275,8 @@ def serve(agent):
         elif agent.locked: pass
         elif method == "Summon": agent.stop() if agent.v["busy"] else agent.toggle()     # the same keys call it and stop it
         elif method == "Stop": agent.stop() if agent.v["busy"] else agent.set(open=False, pointing=False)
+        elif method == "Talk": agent.talk()
+        elif method == "Hush": agent.hush()
         elif method == "Hide": agent.hideFor()
         inv.return_value(None)
     owner = [""]
@@ -227,6 +290,7 @@ def serve(agent):
     if r != 1: sys.exit("The agent is already running.")
     b.signal_subscribe(None, "org.freedesktop.ScreenSaver", "ActiveChanged", None, None, 0,
                        lambda c, sender, *a: sender == saver() and agent.lock(a[3].unpack()[0]))
+    hold_key(b, agent)
     try:       # ask apps to describe their buttons, which is how the agent finds things
         desk.call("org.a11y.Bus", "/org/a11y/bus", "org.freedesktop.DBus.Properties", "Set", GLib.Variant("(ssv)", ("org.a11y.Status", "IsEnabled", GLib.Variant("b", True))))
     except GLib.Error: pass

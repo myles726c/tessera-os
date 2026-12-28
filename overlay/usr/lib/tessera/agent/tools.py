@@ -1,5 +1,5 @@
 """What the agent can do. Every call goes through policy.check first, and is written to a small local log."""
-import base64, json, os, re, subprocess, threading, time
+import base64, difflib, json, os, re, subprocess, threading, time
 from pathlib import Path
 from urllib.parse import quote_plus
 from gi.repository import Gio, GLib
@@ -146,6 +146,7 @@ class Tools:
         if t.lower() in intents.FOLDERS:
             p = {"home": Path.home(), "trash": "trash:/"}.get(t.lower())
             p = p or subprocess.run(["xdg-user-dir", {"downloads": "DOWNLOAD"}.get(t.lower(), t.upper())], capture_output=True, text=True).stdout.strip()
+            if t.lower() != "home" and Path(str(p)) == Path.home() and (Path.home() / t.capitalize()).is_dir(): p = Path.home() / t.capitalize()
             return self.start(f"Opened {t.capitalize()}.", "dolphin", str(p))
         if "://" in t or t.startswith(("/", "~", ".")):
             if "://" not in t:
@@ -172,7 +173,9 @@ class Tools:
             for want in filter(None, (q, also.get(q))):
                 s = 100 if n == want else 90 if i.split(".")[-1] == want else 70 if n.startswith(want) else 50 if want in n.split() else 40 if len(want) > 3 and want in n else 0
                 if s: ranked.append((s, -len(n), a.get_id(), a))
-        return max(ranked, key=lambda r: r[:3])[3] if ranked else None
+        if ranked: return max(ranked, key=lambda r: r[:3])[3]
+        shown = {a.get_name().lower(): a for a in Gio.AppInfo.get_all() if a.should_show()}          # one letter off, as speech can be
+        near = difflib.get_close_matches(q, shown, 1, .74); return shown[near[0]] if near else None
 
     def do_window(self, a, el):
         w = self.find_window(a["title"]) if a.get("title") else self.front()
