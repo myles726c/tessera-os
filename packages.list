@@ -31,7 +31,7 @@ build-essential git git-lfs gh gdb cmake ninja-build pkg-config python3-venv pyt
 podman distrobox passt uidmap slirp4netns
 ripgrep fd-find fzf bat jq tmux btop neovim starship zoxide eza direnv shellcheck sqlite3 tree zip unzip
 # --- Backup
-restic fuse3 udisks2
+restic fuse3 udisks2 libmtp-runtime
 # --- Mac Link and the agent
 uxplay gstreamer1.0-plugins-bad gstreamer1.0-libav kdeconnect deskflow avahi-utils whisper.cpp
 python3-gi gir1.2-atspi-2.0 at-spi2-core qml6-module-org-kde-layershell qml6-module-org-kde-prison

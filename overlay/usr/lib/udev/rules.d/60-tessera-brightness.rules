@@ -1,0 +1,2 @@
+# Lets the person at the screen change an external monitor's brightness. Only the graphics card's own monitor channels, not other hardware.
+SUBSYSTEM=="i2c-dev", KERNEL=="i2c-[0-9]*", ATTRS{class}=="0x030000", TAG+="uaccess"

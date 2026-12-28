@@ -21,9 +21,9 @@ Section: misc
 Priority: optional
 Maintainer: Tessera OS <noreply@example.invalid>
 Installed-Size: $(du -sk "$P/usr" | cut -f1)
-Depends: python3, python3-gi, gir1.2-atspi-2.0, at-spi2-core, qml6-module-org-kde-layershell, qml6-module-org-kde-prison, avahi-daemon, avahi-utils, libnss-mdns, uxplay, gstreamer1.0-plugins-bad, gstreamer1.0-libav, kdeconnect, deskflow, restic, fuse3, udisks2, whisper.cpp
+Depends: python3, python3-gi, gir1.2-atspi-2.0, at-spi2-core, qml6-module-org-kde-layershell, qml6-module-org-kde-prison, avahi-daemon, avahi-utils, libnss-mdns, uxplay, gstreamer1.0-plugins-bad, gstreamer1.0-libav, kdeconnect, deskflow, restic, fuse3, udisks2, whisper.cpp, libmtp-runtime
 Description: Tessera OS desktop, AI tools and Setup app
- The look, the AI assistant and Tessera Setup. Sign out and back in after an update.
+ The look, the AI assistant and Tessera Setup. 
 C
 cat > "$P/DEBIAN/postinst" <<'C'
 #!/bin/sh
@@ -34,6 +34,16 @@ python3 -m compileall -q /usr/lib/tessera || true
 f=/etc/xdg/kwinrc
 if [ -f "$f" ] && grep -qx BlurStrength=9 "$f" && grep -qx NoiseStrength=3 "$f"; then
   sed -i 's/^BlurStrength=9$/BlurStrength=6/;s/^NoiseStrength=3$/NoiseStrength=0/;/^cubeEnabled=true$/d' "$f"
+fi
+if [ -d /run/systemd/system ]; then
+  udevadm control --reload 2>/dev/null || true
+  udevadm trigger --subsystem-match=i2c-dev 2>/dev/null || true
+  # Move people who are signed in to the new Vortex now, instead of at their next restart.
+  for u in $(loginctl list-users --no-legend 2>/dev/null | awk '$1 >= 1000 {print $1}'); do
+    [ -S "/run/user/$u/bus" ] || continue
+    timeout 20 systemctl --user -M "$u@.host" daemon-reload 2>/dev/null || true
+    timeout 20 systemctl --user -M "$u@.host" try-restart tessera-agent.service 2>/dev/null || true
+  done
 fi
 if command -v gtk-update-icon-cache >/dev/null; then gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true; fi
 C
