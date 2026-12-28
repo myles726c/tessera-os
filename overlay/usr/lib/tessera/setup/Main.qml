@@ -125,6 +125,15 @@ Kirigami.ApplicationWindow {
                     }
                     QQC2.Button { text: "Choose a model"; onClicked: backend.openAI() }
                 }
+                Kirigami.Separator { Layout.fillWidth: true }
+                RowLayout {
+                    ColumnLayout {
+                        Layout.fillWidth: true; spacing: 0
+                        Kirigami.Heading { level: 3; text: "Backup" }
+                        QQC2.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: "Keep safe copies of your files on another drive, every hour." }
+                    }
+                    QQC2.Button { text: "Set up"; onClicked: backend.openBackup() }
+                }
                 Repeater {
                     model: backend.tools
                     ColumnLayout {

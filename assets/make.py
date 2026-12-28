@@ -20,6 +20,7 @@ def logo(cols=("#e9fbff", "#28e1ff", "#7b4dff"), bg=None):
     return s + ("</g>" if bg else "") + "</svg>"
 (out / "tessera.svg").write_text(logo())
 (out / "tessera-setup.svg").write_text(logo(bg=("#1a2547", "#080c1c", "#28e1ff")))
+(out / "tessera-backup.svg").write_text(logo(("#ffffff", "#c9ffe9", "#3fd6a0"), ("#0c8a63", "#06302a", "#9ff0cf")))
 (out / "tessera-link.svg").write_text(logo(("#ffffff", "#bff0ff", "#5aa9ff"), ("#1667c9", "#0a2350", "#9fd4ff")))
 (out / "tessera-ai.svg").write_text(logo(("#ffffff", "#d5c8ff", "#a98bff"), ("#5b2bd9", "#1a0d4a", "#b79bff")))
 for n in (256, 128, 64):

@@ -1,0 +1,4 @@
+#!/bin/sh
+# tessera-backup: opens Backup. With "now" or "status" it works in the terminal.
+[ $# -eq 0 ] && exec /usr/bin/python3 /usr/lib/tessera/backup/main.py
+exec /usr/bin/python3 /usr/lib/tessera/backup/core.py "$@"

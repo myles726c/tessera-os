@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Backup
+Comment=Keep safe copies of your files, and get them back
+Exec=tessera-backup
+Icon=tessera-backup
+Categories=System;Utility;
+Keywords=backup;restore;recover;time machine;copy;

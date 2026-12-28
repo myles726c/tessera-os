@@ -37,6 +37,7 @@ disk space. Secure Boot can stay on.
 | Ask Vortex to do something | Meta+Space (Meta is the Windows key). Press it again to stop |
 | Take back control while it works | Move the mouse |
 | Connect a phone or Mac | Link |
+| Back up your files, or get them back | Backup, or `tessera-backup now` |
 | Ask from a terminal | `ai how do I undo a git commit` |
 | Explain an error | `make 2>&1 \| ai what went wrong` |
 | Get a command, then decide | `ai do find the ten largest files here` |

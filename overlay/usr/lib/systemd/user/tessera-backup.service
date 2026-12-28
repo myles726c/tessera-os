@@ -1,0 +1,15 @@
+[Unit]
+Description=Back up the home folder
+ConditionPathExists=%h/.config/tessera/backup.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/lib/tessera/backup/core.py scheduled
+# Never in the way of what the person is doing.
+Nice=19
+IOSchedulingClass=idle
+CPUWeight=10
+MemoryHigh=1G
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native

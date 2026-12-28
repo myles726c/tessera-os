@@ -26,6 +26,7 @@ class Instant(unittest.TestCase):
         "open kate and then type hi": [("open", {"target": "kate"}), ("type_text", {"text": "hi"})],
         "search for cheap flights": [("web_search", {"query": "cheap flights"})],
         "pause": [("system", {"action": "play_pause"})],
+        "back up my files": [("system", {"action": "backup"})],
         "connect my phone": [("open", {"target": "link"})],
         "start the screensaver": [("system", {"action": "lock"})],
         "set my background to solid": [("system", {"action": "background", "value": "solid"})],

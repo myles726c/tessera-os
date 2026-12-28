@@ -223,6 +223,9 @@ class Tools:
         elif act in ("bluetooth_on", "bluetooth_off"): r = sh("bluetoothctl", "power", act[10:])
         elif act in ("airplay_on", "airplay_off"): r = sh("systemctl", "--user", "start" if act.endswith("on") else "stop", "tessera-airplay")
         elif act in ("glow", "background"): r = sh("tessera-" + act, str(v))
+        elif act == "backup":
+            if not (desk.CONF / "backup.json").exists(): outside("tessera-backup"); return "Choose a drive for your backups first. I opened Backup for you."
+            outside("tessera-backup", "now"); return "Backing up now. I'll show a message when it's done."
         elif act == "screenshot": r = outside("spectacle", "-b", "-f")
         elif act == "show_desktop": desk.call("org.kde.KWin", "/KWin", "org.kde.KWin", "showDesktop", GLib.Variant("(b)", (True,))); return "Done."
         else: return "I don't know that setting."

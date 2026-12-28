@@ -78,6 +78,10 @@ class Backend(QObject):
         subprocess.Popen(["tessera-ai"], start_new_session=True)
 
     @Slot()
+    def openBackup(self):
+        subprocess.Popen(["tessera-backup"], start_new_session=True)
+
+    @Slot()
     def installOS(self):
         subprocess.Popen(["tessera-install"], start_new_session=True)
         QApplication.quit()
