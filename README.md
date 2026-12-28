@@ -36,7 +36,7 @@ disk space. Secure Boot can stay on.
 | --- | --- |
 | Ask Vortex to do something | Meta+Space (Meta is the Windows key). Press it again to stop |
 | Take back control while it works | Move the mouse |
-| Use your Mac with this PC | Mac Link |
+| Connect a phone or Mac | Link |
 | Ask from a terminal | `ai how do I undo a git commit` |
 | Explain an error | `make 2>&1 \| ai what went wrong` |
 | Get a command, then decide | `ai do find the ten largest files here` |
@@ -83,7 +83,7 @@ sudo ./build.sh
 
 The ISO lands in `out/`. The name, version and base are in `config.sh`, the package list is
 `packages.list`, and everything Tessera adds is in `overlay/`. After editing a scene in `assets/shader/`,
-run `assets/shader/build.sh`. `tests/test_*.py` cover the AI tools, the agent's rules and Mac Link, and `tests/vm.py` drives a test VM.
+run `assets/shader/build.sh`. `tests/test_*.py` cover the AI tools, the agent's rules and Link, and `tests/vm.py` drives a test VM.
 
 ## Sharing it
 

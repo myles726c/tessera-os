@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Mac Link
-Comment=AirPlay, files, clipboard and keyboard sharing with a Mac
+Name=Link
+Comment=Connect a phone or Mac: files, photos, AirPlay, clipboard and keyboard
 Exec=tessera-link
 Icon=tessera-link
 Categories=Utility;Network;
-Keywords=airplay;mac;iphone;share;mirror;
+Keywords=airplay;mac;phone;iphone;android;photos;airdrop;share;mirror;

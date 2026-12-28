@@ -2,8 +2,8 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <action id="org.tessera.link">
-    <description>Change what Mac Link shares on the home network</description>
-    <message>Mac Link needs your password to change what your network can reach</message>
+    <description>Change what Link shares on the home network</description>
+    <message>Link needs your password to change what your network can reach</message>
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/tessera/link/link-root</annotate>
   </action>

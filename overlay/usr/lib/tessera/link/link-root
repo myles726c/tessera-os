@@ -11,6 +11,7 @@ rules() { # rules allow|delete PROTO PORTS NAME
   done; }
 case "${1:-}" in
   airplay-on|airplay-off) a=allow; [ "$1" = airplay-off ] && a=delete; rules $a tcp 35000:35002 airplay; rules $a udp 35000:35002 airplay ;;
+  phone-on|phone-off) a=allow; [ "$1" = phone-off ] && a=delete; rules $a tcp 35010 phone ;;
   devices-on|devices-off) a=allow; [ "$1" = devices-off ] && a=delete; rules $a tcp 1714:1764 devices; rules $a udp 1714:1764 devices ;;
   keyboard-on|keyboard-off) a=allow; [ "$1" = keyboard-off ] && a=delete; rules $a tcp 24800 keyboard ;;
   share-on)

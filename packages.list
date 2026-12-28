@@ -32,7 +32,7 @@ podman distrobox passt uidmap slirp4netns
 ripgrep fd-find fzf bat jq tmux btop neovim starship zoxide eza direnv shellcheck sqlite3 tree zip unzip
 # --- Mac Link and the agent
 uxplay gstreamer1.0-plugins-bad gstreamer1.0-libav kdeconnect deskflow avahi-utils
-python3-gi gir1.2-atspi-2.0 at-spi2-core qml6-module-org-kde-layershell
+python3-gi gir1.2-atspi-2.0 at-spi2-core qml6-module-org-kde-layershell qml6-module-org-kde-prison
 # --- AI
 llama.cpp-tools libggml0-backend-vulkan
 python3-pyside6.qtcore python3-pyside6.qtgui python3-pyside6.qtqml python3-pyside6.qtquick

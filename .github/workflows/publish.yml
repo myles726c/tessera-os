@@ -22,7 +22,7 @@ jobs:
       - if: steps.key.outputs.ok
         run: |
           sudo apt-get update -q && sudo apt-get install -qy imagemagick librsvg2-bin apt-utils
-          for t in ai agent link; do python3 tests/test_$t.py; done
+          for t in ai agent link drop; do python3 tests/test_$t.py; done
           . ./config.sh
           updates/build.sh site "$OS_VERSION.$GITHUB_RUN_NUMBER"
           updates/publish.sh site

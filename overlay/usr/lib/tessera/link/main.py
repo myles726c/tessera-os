@@ -1,11 +1,14 @@
-"""Mac Link: use this PC and a Mac together."""
-import json, os, secrets, subprocess, sys, threading
+"""Link: use this PC with a phone and a Mac."""
+import json, os, secrets, subprocess, sys, threading, time
 from pathlib import Path
 from urllib.parse import quote
-from PySide6.QtCore import QObject, Property, Signal, Slot, QUrl
+from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot, QUrl
 from PySide6.QtGui import QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtWidgets import QApplication
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import drop
 
 HERE = Path(__file__).parent
 CONF = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "tessera"
@@ -51,7 +54,53 @@ class Backend(QObject):
         try: self.on = json.loads((CONF / "link.json").read_text())
         except (OSError, ValueError): self.on = {}
         self.on["airplay"] = sh("systemctl", "--user", "is-active", UNIT).stdout.strip() == "active"
+        self.phone, self.link, self.arrived, self.note = None, "", [], ""
+        self.idle = QTimer(self, interval=30000); self.idle.timeout.connect(lambda: self.phone and time.monotonic() - self.phone.seen > 900 and self.phoneStop())
         self.look()
+
+    # --- phone: only reachable while its code is on the screen
+    @Slot()
+    def phoneStart(self):
+        if self.phone: return
+        def f():
+            if not self.on.get("phone"):
+                if e := self.root("phone-on"): return e
+                self.on["phone"] = True
+            a = drop.my_address()
+            if not a: return "This PC isn't on Wi-Fi or a home network yet."
+            d = sh("xdg-user-dir", "DOWNLOAD").stdout.strip()
+            if not d or Path(d) == Path.home(): d = Path.home() / "Downloads"        # what it answers before the folders are set up
+            try: self.phone = drop.Drop(Path(d) / "From phone", lambda p: self._done.emit(lambda: self.came(p)), lambda t: self._done.emit(lambda: self.wrote(t)))
+            except OSError: return "Something else is using the phone connection. Close other Link windows and try again."
+            self.link, self.arrived, self.note = self.phone.url(a), [], ""; self._done.emit(self.idle.start)
+        self.job("phone", f)
+
+    @Slot()
+    def phoneStop(self):
+        if self.phone: p, self.phone, self.link = self.phone, None, ""; threading.Thread(target=p.close, daemon=True).start(); self.idle.stop(); self.changed.emit()
+
+    def came(self, p): self.arrived = [str(p)] + self.arrived[:19]; self.changed.emit()
+    def wrote(self, t): self.note = t; self.changed.emit()
+
+    @Slot("QVariantList")
+    def phoneOffer(self, urls):
+        if self.phone: self.phone.offer([QUrl(u).toLocalFile() for u in urls]); self.changed.emit()
+
+    @Slot(str)
+    def phoneText(self, t):
+        if self.phone: self.phone.text = t[:drop.MAX_TEXT]
+
+    @Slot()
+    def phoneCopy(self): QApplication.clipboard().setText(self.note)
+
+    @Slot()
+    def phoneFolder(self):
+        if self.arrived: subprocess.Popen(["dolphin", str(Path(self.arrived[0]).parent)], start_new_session=True)
+
+    phoneLink = Property(str, lambda s: s.link, notify=changed)
+    phoneGot = Property("QStringList", lambda s: [Path(p).name for p in s.arrived], notify=changed)
+    phoneNote = Property(str, lambda s: s.note, notify=changed)
+    phoneOffers = Property("QStringList", lambda s: [p.name for p in s.phone.files.values()] if s.phone else [], notify=changed)
 
     def job(self, name, f):
         if self._busy: return
@@ -116,8 +165,8 @@ class Backend(QObject):
 
 if __name__ == "__main__":
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
-    app = QApplication(sys.argv); app.setApplicationName("tessera-link"); app.setApplicationDisplayName("Mac Link"); app.setDesktopFileName("tessera-link"); app.setWindowIcon(QIcon.fromTheme("tessera-link"))
+    app = QApplication(sys.argv); app.setApplicationName("tessera-link"); app.setApplicationDisplayName("Link"); app.setDesktopFileName("tessera-link"); app.setWindowIcon(QIcon.fromTheme("tessera-link"))
     engine = QQmlApplicationEngine(); backend = Backend(); engine.rootContext().setContextProperty("backend", backend)
     engine.load(QUrl.fromLocalFile(str(HERE / "Main.qml")))
     if not engine.rootObjects(): sys.exit(1)
-    rc = app.exec(); del engine; sys.exit(rc)
+    rc = app.exec(); backend.phoneStop(); del engine; sys.exit(rc)

@@ -203,7 +203,7 @@ class Tools:
         act, v = str(a.get("action")), a.get("value"); sink = "@DEFAULT_AUDIO_SINK@"; sh = lambda *c: subprocess.run(c, capture_output=True, text=True, timeout=10)
         pct = lambda d: max(0, min(100, int(re.sub(r"\D", "", str(v)) or d))) if v is not None else d
         if act == "airplay_on" and not (desk.CONF / "airplay.env").exists():
-            outside("tessera-link"); return "Turn AirPlay on once in Mac Link, then I can switch it for you."
+            outside("tessera-link"); return "Turn AirPlay on once in Link, then I can switch it for you."
         if act in ("volume_up", "volume_down"): r = sh("wpctl", "set-volume", "-l", "1.0", sink, f"{pct(10)}%" + ("+" if act.endswith("up") else "-"))
         elif act == "volume_set": r = sh("wpctl", "set-volume", sink, f"{pct(50)}%")
         elif act in ("mute", "unmute"): r = sh("wpctl", "set-mute", sink, "1" if act == "mute" else "0")

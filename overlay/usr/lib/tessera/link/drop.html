@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tessera</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:17px/1.45 -apple-system,system-ui,sans-serif;color:#eef4ff;background:radial-gradient(120% 70% at 0 0,#123a5c,transparent),radial-gradient(110% 60% at 100% 100%,#3a1f6e,transparent),#070b17;background-attachment:fixed;padding:max(22px,env(safe-area-inset-top)) 18px 40px}
+main{max-width:520px;margin:auto;display:grid;gap:16px}h1{font-size:27px;margin:6px 4px 0;letter-spacing:-.4px}p{margin:0 4px;color:#b8c8e2}
+section{background:#ffffff14;border:1px solid #ffffff38;border-radius:26px;padding:18px;display:grid;gap:12px}h2{font-size:18px;margin:0}
+.b{display:block;width:100%;text-align:center;border:0;border-radius:18px;padding:16px;font:600 17px/1.2 inherit;font-family:inherit;color:#fff;background:#2f7dff;text-decoration:none}.b:active{background:#1c62d6}.b.q{background:#ffffff24;border:1px solid #ffffff38}
+textarea{width:100%;min-height:84px;border-radius:16px;border:1px solid #ffffff38;background:#0000004d;color:#fff;font:inherit;padding:12px}.r{display:flex;justify-content:space-between;gap:10px;align-items:center;word-break:break-word}.r a{color:#8fc4ff;font-weight:600;white-space:nowrap}
+progress{width:100%;height:8px;accent-color:#5aa9ff}#say{min-height:1.4em}input[type=file]{position:absolute;opacity:0;width:1px;height:1px}input:focus-visible+label{outline:3px solid #fff}
+</style><main><h1>Connected to @PC@</h1><p>Works while the window is open on the PC.</p>
+<section><h2>Send to the PC</h2><input type="file" id="f" multiple><label class="b" for="f">Choose photos or files</label><progress id="bar" max="1" value="0" hidden></progress><div id="say" role="status"></div></section>
+<section><h2>Text or a link</h2><textarea id="t" placeholder="Type or paste here" aria-label="Text to send"></textarea><button class="b q" id="st">Send text</button></section>
+<section><h2>From the PC</h2><div id="l"><p>Nothing yet. Pick files on the PC and they appear here.</p></div></section></main>
+<script>
+const $=i=>document.getElementById(i),say=t=>$("say").textContent=t;let busy=false,last="";
+function put(path,body,name){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("POST",path);x.setRequestHeader("X-Drop","1");if(name)x.setRequestHeader("X-Name",encodeURIComponent(name));
+x.upload.onprogress=e=>{if(e.lengthComputable)$("bar").value=e.loaded/e.total};x.onload=()=>x.status==200?ok():no(x.responseText||"That didn't work.");x.onerror=()=>no("Lost the PC. Is its window still open?");x.send(body)})}
+$("f").onchange=async e=>{if(busy)return;busy=true;const a=[...e.target.files];$("bar").hidden=false;let n=0;try{for(const f of a){say(`Sending ${++n} of ${a.length}…`);$("bar").value=0;await put("file",f,f.name)}say(a.length==1?"Sent!":`Sent all ${a.length}!`)}catch(m){say(m)}busy=false;$("bar").hidden=true;e.target.value=""};
+$("st").onclick=async()=>{const v=$("t").value;if(!v.trim())return;try{await put("text",v);$("t").value="";say("Text sent!")}catch(m){say(m)}};
+const size=n=>n<1e6?Math.max(1,Math.round(n/1e3))+" KB":(n/1e6).toFixed(n<1e7?1:0)+" MB";
+async function look(){try{const r=await fetch("list"),s=await r.text();if(r.ok&&s!==last){last=s;const d=JSON.parse(s),l=$("l");l.replaceChildren();
+if(d.text){const p=document.createElement("textarea");p.readOnly=true;p.value=d.text;l.append(p)}
+for(const f of d.files){const v=document.createElement("div");v.className="r";const n=document.createElement("span");n.textContent=f.name+" · "+size(f.size);const a=document.createElement("a");a.href="get/"+f.id;a.textContent="Save";a.setAttribute("download","");v.append(n,a);l.append(v)}
+if(!l.children.length){const p=document.createElement("p");p.textContent="Nothing yet. Pick files on the PC and they appear here.";l.append(p)}}}catch{}if(!document.hidden)setTimeout(look,2500);else document.addEventListener("visibilitychange",look,{once:true})}look();
+</script></html>
