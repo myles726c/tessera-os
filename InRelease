@@ -1,0 +1,35 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Date: Wed, 30 Dec 2026 23:42:20 +0000
+Label: Tessera
+Origin: Tessera
+Suite: stable
+MD5Sum:
+ dd0c438b5bd154f0e0aa05fb212171e8              911 Packages
+ 7bf112146716c1f6e7eb87cf7f088945              614 Packages.gz
+SHA1:
+ 4b78af2d42c4eb4f491b142869695a423eefd7f8              911 Packages
+ c70114a821eb4d5a70e7ba627ec2c8d1806f1623              614 Packages.gz
+SHA256:
+ 0db789fa456578a7ddb7bbbd09aae454a2e738cb839342c8d5b2908a9d72a7ba              911 Packages
+ 9ea86af756daaf136159c63bbb01fee7d18fe662e550de052b4915bba938d63f              614 Packages.gz
+SHA512:
+ 9485efca80679c99afa534a1b29bf7ab252b47a0571945ae05ba56a3883f0e88b10a22cd728660484c7b3506c4ef08406622add63c522abd281ebaebc4d61162              911 Packages
+ a2453935f9bea9b38acf5f001cd59a51fa3326bb4aceae302d03ddc94ee21168bc0f19fb9dcb4c194a01934cac843640bb4a1a93827eaa5e183910334bbab2fa              614 Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEvMeu8fVY0nuuELihXPBgyu1daCAFAms1ltwACgkQXPBgyu1d
+aCBX4A//X86fgZDsEPYtHEE23lKBvLKaSV4YwONJ4ZdvCALdYnN3UqvC5tO6GnD1
+7QouzgR2VbKlcP63VqjauBYFJ8uULh0dmq5/PNBWLYuL/9HC09G0YcAIZBak+iqQ
+Ig7TK3bChaJC1xBlgrgnw34JNIBWrgI49mv5vkbNJ4Tbi8+/HC5ePCcNGrs/MPyi
+ea2hQkrHqBmy2yuhzxyg+hhy0WZETlLpScOhnjnD98VXm1v6F2nVYeXWB2DKJIuR
+zOxHKWZQ6+j1M5fSJrEGmHGhxho+53rJL+LfxtgLqJVBrKVf78MnJGGTiGztlOiD
+LuFm9lLwKyq/feFjP0YI4rZ6+aHfA9U8eOtORnIbcr7RCOcDW++M2nqsAuYdhsYm
+NMtEp9LqZfjUxRZmxuBFljCXXgnZeQt3rsE7J1nI0ogMi7q/FnI2TOrGqsv6dLSP
+2ZT7vLq8p+WZWs63iVS3JHNTXR/kf1IXv9qv8Zp9h8IbhvL+xSP0S3FE62M8LJeE
+Hln3Rd3lC7CDhICH0HQfCxOmArphzVUkkmcKhHKQ9zVGNmUsjW+JvPkXf+LRQli6
+9e/7O1ZzBAEBL6/wiVOUptAN8hSlbNz+xTR2Ef4rD4AT2X/3SrrFsZKlI/oce5XT
+0dw6MkLKj3bbXb9JQ/emMHvZBF4br1GaIvA3l2oEl7KWldH2fKw=
+=t2i3
+-----END PGP SIGNATURE-----

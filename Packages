@@ -1,0 +1,17 @@
+Package: tessera-desktop
+Architecture: all
+Version: 1.0.11
+Priority: optional
+Section: misc
+Maintainer: Tessera OS <noreply@example.invalid>
+Installed-Size: 4664
+Depends: python3, python3-gi, gir1.2-atspi-2.0, at-spi2-core, qml6-module-org-kde-layershell, qml6-module-org-kde-prison, avahi-daemon, avahi-utils, libnss-mdns, uxplay, gstreamer1.0-plugins-bad, gstreamer1.0-libav, kdeconnect, deskflow, restic, fuse3, udisks2, whisper.cpp, libmtp-runtime
+Filename: ./tessera-desktop_1.0.11_all.deb
+Size: 3771120
+MD5sum: 47ff2572e3f757bd2a0486f5a6b4afd1
+SHA1: a52ccab58a0834228a8788176268577a7b0e9ba7
+SHA256: d7a3d91619ba418baa49b54d89b7e2459c72dd903f984a0ad39f182e809870ad
+SHA512: fe7f586e7dcc02287150c91d1db864250591a88a59fb687107a6742cb64fb5a461928106a40fd590001c3d582cc4f631e81e571a1e780fda2927bc0a2def1868
+Description: Tessera OS desktop, AI tools and Setup app
+ The look, the AI assistant and Tessera Setup.
+
