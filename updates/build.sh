@@ -49,8 +49,15 @@ if command -v gtk-update-icon-cache >/dev/null; then gtk-update-icon-cache -q -f
 C
 mkdir -p "$P/etc/apt/apt.conf.d"
 cat > "$P/etc/apt/apt.conf.d/53tessera-browser" <<'C'
-// The browser gets its security fixes automatically too. Tessera's own updates wait for you in Discover.
-Unattended-Upgrade::Origins-Pattern { "site=packages.mozilla.org"; };
+// Everything updates by itself: Ubuntu, the browser and Tessera. Nothing restarts the PC without being asked.
+Unattended-Upgrade::Origins-Pattern {
+  "origin=Ubuntu,archive=resolute";          // only used when an update needs a new helper package
+  "origin=Ubuntu,archive=resolute-updates";
+  "site=packages.mozilla.org";
+  "origin=Tessera,label=Tessera";
+};
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::MinimalSteps "true";
 C
 mkdir -p "$P/etc/xdg"; cp overlay/etc/xdg/{baloofilerc,kscreenlockerrc,powerdevilrc} "$P/etc/xdg/"
 printf '%s\n' /etc/apt/apt.conf.d/53tessera-browser /etc/xdg/{baloofilerc,kscreenlockerrc,powerdevilrc} > "$P/DEBIAN/conffiles"

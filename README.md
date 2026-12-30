@@ -60,7 +60,8 @@ To remove it from your desktop: `touch ~/.config/tessera/agent-off`, then sign o
 
 ## Updates
 
-Ubuntu security fixes install by themselves. To get Tessera's own updates in Discover, and the right NVIDIA driver if you need one, run this once:
+Run this once to get Tessera's own updates, and the right NVIDIA driver if you need one. After that Ubuntu, the
+browser and Tessera all update by themselves every day, and Discover shows anything still waiting:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/myles726c/tessera-os/apt/setup.sh | sudo sh
